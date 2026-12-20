@@ -1,0 +1,1736 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="using:RequierEDR_X.Services"
+        xmlns:scan="using:RequierEDR_X.Services.Scanning"
+        xmlns:conv="using:RequierEDR_X.Converters"
+        xmlns:local="using:RequierEDR_X"
+        xmlns:controls="using:RequierEDR_X.Controls"
+        xmlns:lab="using:RequierEDR_X.Services.Lab"
+        xmlns:upd="using:RequierEDR_X.Services.Updates"
+        xmlns:net="using:RequierEDR_X.Services.Network"
+        xmlns:fw="using:RequierEDR_X.Services.Firewall"
+        x:Class="RequierEDR.UI.Demo.DemoWindow"
+        Title="RequierEDR"
+        Width="1360" Height="860"
+        MinWidth="1180" MinHeight="700"
+        Background="#0B1B26"
+        FontFamily="Inter, Segoe UI, sans-serif">
+
+  <Window.Resources>
+    <conv:SeverityToBrushConverter x:Key="SeverityBrush"/>
+    <conv:SeverityToTextConverter x:Key="SeverityText"/>
+  </Window.Resources>
+
+  <Window.Styles>
+    <Style Selector="Button">
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+
+    <Style Selector="Button.rail">
+      <Setter Property="Width" Value="40"/>
+      <Setter Property="Height" Value="40"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.rail:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#242E36"/>
+    </Style>
+    <Style Selector="Button.rail.selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#333F48"/>
+    </Style>
+
+    <Style Selector="Button.nav">
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Foreground" Value="#A9C6D4"/>
+      <Setter Property="Padding" Value="12,8"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#242E36"/>
+    </Style>
+    <Style Selector="Button.nav.selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#333F48"/>
+    </Style>
+    <Style Selector="Button.nav.selected">
+      <Setter Property="Foreground" Value="#E6F2F8"/>
+    </Style>
+
+    <Style Selector="Button.section">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="#8A949C"/>
+      <Setter Property="Padding" Value="10,10,10,6"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="Button.section:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+
+    <Style Selector="Button.learn">
+      <Setter Property="Background" Value="#46525C"/>
+      <Setter Property="Foreground" Value="#DCEFF7"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="CornerRadius" Value="16"/>
+      <Setter Property="Padding" Value="20,8"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="FocusAdorner" Value="{x:Null}"/>
+    </Style>
+    <Style Selector="Button.learn:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#296B80"/>
+    </Style>
+    <Style Selector="Button.learn:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="#296B80"/>
+    </Style>
+    <Style Selector="Button.learn:focus /template/ ContentPresenter">
+      <Setter Property="Background" Value="#46525C"/>
+    </Style>
+    <Style Selector="Button.learn:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="#2A343D"/>
+    </Style>
+
+    <Style Selector="Button.gardy-launcher">
+      <Setter Property="Background" Value="#1B4A5A"/>
+      <Setter Property="CornerRadius" Value="22"/>
+      <Setter Property="Padding" Value="12,6"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+    </Style>
+    <Style Selector="Button.gardy-launcher:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#24596B"/>
+    </Style>
+    <Style Selector="Button.close">
+      <Setter Property="Width" Value="28"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.close:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#242E36"/>
+    </Style>
+
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="#0E2430"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="14"/>
+    </Style>
+    <Style Selector="TextBlock.th">
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#8A949C"/>
+    </Style>
+    <Style Selector="TextBlock.cell">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="#C9E1EC"/>
+    </Style>
+    <Style Selector="TextBlock.tech">
+      <Setter Property="FontFamily" Value="Consolas, monospace"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="#C9E1EC"/>
+    </Style>
+    <Style Selector="Button.qa">
+      <Setter Property="Background" Value="#0B1B26"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="10,8"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="Button.qa:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#242E36"/>
+    </Style>
+
+    <Style Selector="ListBox">
+      <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="Margin" Value="8,0"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#333F48"/>
+    </Style>
+
+    <Style Selector="TextBlock.h">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#8A949C"/>
+    </Style>
+    <Style Selector="TextBlock.stat">
+      <Setter Property="FontSize" Value="24"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="#E6F2F8"/>
+    </Style>
+    <Style Selector="TextBlock.mono">
+      <Setter Property="FontFamily" Value="Consolas, monospace"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="#C9E1EC"/>
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="72,*">
+
+    <!-- TOP BAR -->
+    <Border Grid.Row="0" Background="#0E2430" Padding="16,0">
+      <Grid ColumnDefinitions="auto,*,auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <Image Source="avares://RequierEDR_X/Assets/RequierIcon.png" Height="44" VerticalAlignment="Center"/>
+          <TextBlock x:Name="TitleAnimText" Text="R" FontFamily="Consolas, monospace" FontSize="15" FontWeight="SemiBold" Foreground="#A9B4BD" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <TextBox x:Name="SearchBox" Width="220" Watermark="Поиск процессов…" FontSize="12"
+                   Background="#0B1B26" BorderBrush="#3A4650" Foreground="#E6F2F8"
+                   CornerRadius="14" Padding="12,5" VerticalAlignment="Center"/>
+          <Border Background="#0B1B26" BorderBrush="#3A4650" BorderThickness="1" CornerRadius="14" Padding="12,5">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Ellipse Width="7" Height="7" Fill="#3DDC97" VerticalAlignment="Center"/>
+              <TextBlock x:Name="AgentLabel" Text="ЛОКАЛЬНЫЙ АГЕНТ" FontSize="11" FontWeight="SemiBold" Foreground="#A9C6D4" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Border>
+          <Border Background="#0B1B26" BorderBrush="#3A4650" BorderThickness="1" CornerRadius="14" Padding="12,5">
+            <TextBlock x:Name="RequierIdText" Text="Requier ID: ----------" FontSize="11" Foreground="#A9C6D4"/>
+          </Border>
+          <Border Background="#2B2113" BorderBrush="#54401C" BorderThickness="1" CornerRadius="14" Padding="12,5">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Data="M12 2 L20 5 V11 C20 16 16.5 20 12 22 C7.5 20 4 16 4 11 V5 Z" Stroke="#E0A93F" StrokeThickness="1.6" Stretch="Uniform" Width="12" Height="12" VerticalAlignment="Center"/>
+              <TextBlock x:Name="ModeChipText" Text="РЕЖИМ · АВТО" FontSize="11" FontWeight="SemiBold" Foreground="#E0A93F" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- BODY -->
+    <Grid Grid.Row="1" ColumnDefinitions="236,*">
+
+      <!-- SIDEBAR -->
+      <Border Grid.Column="0" Background="#0E2430">
+        <ScrollViewer>
+          <StackPanel Margin="10,14" Spacing="1">
+            <Button Classes="section">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="REQUIER EDR" FontSize="11" FontWeight="Bold" Foreground="#8A949C"/>
+                <Path Data="M1 5 L5 1 L9 5" Stroke="#8A949C" StrokeThickness="1.5" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="nav selected" Tag="status" Click="Nav_Click" Content="Статус"/>
+            <Button Classes="nav" Tag="processes" Click="Nav_Click" Content="Процессы"/>
+            <Button Classes="nav" Tag="virus-scans" Click="Nav_Click" Content="Проверка файлов"/>
+            <Button Classes="nav" Tag="core-shields" Click="Nav_Click" Content="Щиты защиты"/>
+            <Button Classes="nav" Tag="quarantine" Click="Nav_Click" Content="Карантин"/>
+            <Button Classes="nav" Tag="ransomware" Click="Nav_Click" Content="Анти-шифровальщик"/>
+            <Button Classes="nav" Tag="firewall" Click="Nav_Click" Content="Файрвол"/>
+            <Button Classes="nav" Tag="network" Click="Nav_Click" Content="Сетевой инспектор"/>
+            <Button Classes="nav" Tag="updater" Click="Nav_Click" Content="Обновления ПО"/>
+            <Button Classes="nav" Tag="dnd" Click="Nav_Click" Content="Режим «Не беспокоить»"/>
+            <Button Classes="nav" Tag="hack-check" Click="Nav_Click" Content="Проверка взлома"/>
+
+            <Button Classes="section" Margin="0,10,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="ЗАЩИТА REQUIER" FontSize="11" FontWeight="Bold" Foreground="#8A949C"/>
+                <Path Data="M1 5 L5 1 L9 5" Stroke="#8A949C" StrokeThickness="1.5" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="nav" Tag="gardy" Click="Nav_Click" Content="GardyHelper"/>
+
+            <Button Classes="section" Margin="0,10,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="ДОПОЛНИТЕЛЬНАЯ ЗАЩИТА" FontSize="11" FontWeight="Bold" Foreground="#8A949C"/>
+                <Border Background="#F5A623" CornerRadius="8" Width="16" Height="16">
+                  <TextBlock Text="1" FontSize="10" FontWeight="Bold" Foreground="#1B1206"
+                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+              </StackPanel>
+            </Button>
+            <Border Height="1" Background="#17303E" Margin="10,12"/>
+            <Button Classes="nav" Click="Account_Click">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Image Source="avares://RequierEDR_X/Assets/Icons/user-round.png" Width="16" Height="16" Opacity="0.7"/>
+                <TextBlock Text="Аккаунт" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- CONTENT -->
+      <Grid Grid.Column="1">
+
+        <!-- STATUS PAGE · DASHBOARD -->
+        <Grid x:Name="StatusPage" Margin="20,14,20,14">
+          <ScrollViewer>
+            <Grid RowDefinitions="auto,auto,auto" RowSpacing="12">
+
+              <!-- HERO BANNER -->
+              <Border Grid.Row="0" Height="240" CornerRadius="10" ClipToBounds="True">
+                <Grid>
+                  <Border>
+                    <Border.Background>
+                      <ImageBrush Source="avares://RequierEDR_X/Assets/Background.png" Stretch="UniformToFill" AlignmentX="Center" AlignmentY="Center"/>
+                    </Border.Background>
+                  </Border>
+                  <Border>
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                        <GradientStop Color="#F20B1B26" Offset="0"/>
+                        <GradientStop Color="#B30B1B26" Offset="0.45"/>
+                        <GradientStop Color="#260B1B26" Offset="1"/>
+                      </LinearGradientBrush>
+                    </Border.Background>
+                  </Border>
+                  <Grid ColumnDefinitions="*,280" Margin="26,20">
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="8">
+                      <TextBlock Text="Requier EDR" FontSize="32" FontWeight="Bold" Foreground="#E6F2F8"/>
+                      <TextBlock Text="Комплексная защита вашей системы" FontSize="14" Foreground="#A9C6D4"/>
+                      <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+                        <Border x:Name="ProtectionBadge" Width="26" Height="26" CornerRadius="13" Background="#1F5D3F" VerticalAlignment="Center">
+                          <Path x:Name="ProtectionCheck" Data="M6 13 L10 17 L18 7" Stroke="#3DDC97" StrokeThickness="2.2" StrokeLineCap="Round" StrokeJoin="Round" Stretch="Uniform" Width="12" Height="12"/>
+                        </Border>
+                        <StackPanel Spacing="1" VerticalAlignment="Center">
+                          <TextBlock x:Name="ProtectionTitle" Text="Защита активна" FontSize="16" FontWeight="SemiBold" Foreground="#3DDC97"/>
+                          <TextBlock x:Name="ProtectionDetail" Text="Проверяю модули…" FontSize="11" Foreground="#7FA8BC"/>
+                        </StackPanel>
+                      </StackPanel>
+                    </StackPanel>
+
+                    <Border Grid.Column="1" Background="#CC0E2430" BorderBrush="#33FFFFFF" BorderThickness="1"
+                            CornerRadius="10" Padding="16" VerticalAlignment="Center">
+                      <StackPanel Spacing="6">
+                        <TextBlock Text="ТЕКУЩИЙ РЕЖИМ" FontSize="10" FontWeight="SemiBold" Foreground="#8A949C"/>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                          <Path Data="M12 2 L20 5 V11 C20 16 16.5 20 12 22 C7.5 20 4 16 4 11 V5 Z" Stroke="#A9B4BD" StrokeThickness="1.6" Stretch="Uniform" Width="22" Height="22" VerticalAlignment="Center"/>
+                          <TextBlock x:Name="StatusModeText" Text="Auto" FontSize="22" FontWeight="Bold" Foreground="#E6F2F8" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock x:Name="StatusModeDesc" Text="Оптимальный баланс между безопасностью и производительностью."
+                                   FontSize="10" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+                        <Button Classes="learn" Content="Изменить режим →" FontSize="11" Padding="12,5" HorizontalAlignment="Left" Click="ChangeMode_Click"/>
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+                </Grid>
+              </Border>
+
+              <!-- KPI STRIP -->
+              <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*,*" ColumnSpacing="10">
+                <Border Grid.Column="0" Background="#0E2430" CornerRadius="8" Padding="12,10">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="h" Text="ОЦЕНКА REQUIER"/>
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <TextBlock Text="24" FontSize="22" FontWeight="Bold" Foreground="#E0A93F"/>
+                      <TextBlock Text="/100" FontSize="10" Foreground="#5D6673" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+                    </StackPanel>
+                    <TextBlock Text="повышенный риск" FontSize="10" Foreground="#E0A93F"/>
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Background="#0E2430" CornerRadius="8" Padding="12,10">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="h" Text="АКТИВНЫЕ ОБНАРУЖЕНИЯ"/>
+                    <TextBlock x:Name="DashDetections" Text="0" FontSize="22" FontWeight="Bold" Foreground="#E6F2F8"/>
+                    <TextBlock x:Name="DashDetectionsNote" Text="угроз нет" FontSize="10" Foreground="#3DDC97"/>
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Background="#0E2430" CornerRadius="8" Padding="12,10">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="h" Text="УСТРОЙСТВА"/>
+                    <TextBlock Text="1" FontSize="22" FontWeight="Bold" Foreground="#E6F2F8"/>
+                    <TextBlock Text="этот хост" FontSize="10" Foreground="#8A949C"/>
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Background="#0E2430" CornerRadius="8" Padding="12,10">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="h" Text="ОТРАЖЕНО АТАК"/>
+                    <TextBlock Text="0" FontSize="22" FontWeight="Bold" Foreground="#E6F2F8"/>
+                    <TextBlock Text="за 24 часа" FontSize="10" Foreground="#8A949C"/>
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="4" Background="#0E2430" CornerRadius="8" Padding="12,10">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="h" Text="ПРОЦЕССЫ"/>
+                    <TextBlock x:Name="DashProcesses" Text="–" FontSize="22" FontWeight="Bold" Foreground="#E6F2F8"/>
+                    <TextBlock Text="живая цепочка" FontSize="10" Foreground="#A9B4BD"/>
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="5" Background="#0E2430" CornerRadius="8" Padding="12,10">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="h" Text="ОБЛАКО REQUIER"/>
+                    <TextBlock x:Name="DashCloud" Text="…" FontSize="22" FontWeight="Bold" Foreground="#E6F2F8"/>
+                    <TextBlock Text="статус туннеля" FontSize="10" Foreground="#8A949C"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <!-- MAIN GRID -->
+              <Grid Grid.Row="2" ColumnDefinitions="*,320" ColumnSpacing="12">
+
+                <!-- DETECTIONS -->
+                <Border Grid.Column="0" Classes="panel">
+                  <Grid RowDefinitions="auto,auto,*">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,auto">
+                      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="ОБНАРУЖЕНИЯ" FontSize="13" FontWeight="Bold" Foreground="#E6F2F8"/>
+                        <Border Background="#2A343D" CornerRadius="3" Padding="6,1" VerticalAlignment="Center">
+                          <TextBlock Text="ПОВЕДЕНЧЕСКИЙ" FontSize="9" FontWeight="Bold" Foreground="#A9B4BD"/>
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="0 открытых · за 24 часа" FontSize="10" Foreground="#8A949C" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Border Grid.Row="1" Background="#0B1B26" CornerRadius="5" Padding="10,6" Margin="0,10">
+                      <Grid ColumnDefinitions="70,80,110,*,150,80">
+                        <TextBlock Grid.Column="0" Classes="th" Text="ВРЕМЯ"/>
+                        <TextBlock Grid.Column="1" Classes="th" Text="УРОВЕНЬ"/>
+                        <TextBlock Grid.Column="2" Classes="th" Text="ХОСТ"/>
+                        <TextBlock Grid.Column="3" Classes="th" Text="ТЕХНИКА"/>
+                        <TextBlock Grid.Column="4" Classes="th" Text="ПРАВИЛО"/>
+                        <TextBlock Grid.Column="5" Classes="th" Text="СТАТУС"/>
+                      </Grid>
+                    </Border>
+                    <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
+                      <Path Data="M12 2 L20 5 V11 C20 16 16.5 20 12 22 C7.5 20 4 16 4 11 V5 Z" Stroke="#4E5A64" StrokeThickness="1.5" Stretch="Uniform" Width="44" Height="44" HorizontalAlignment="Center"/>
+                      <TextBlock Text="За последние 24 часа обнаружений нет" FontSize="14" FontWeight="SemiBold" Foreground="#A9C6D4" HorizontalAlignment="Center"/>
+                      <TextBlock Text="Поведенческий движок в боевом режиме · события появятся здесь" FontSize="11" Foreground="#8A949C" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+
+                <!-- RIGHT COLUMN -->
+                <StackPanel Grid.Column="1" Spacing="12">
+                  <Border Classes="panel">
+                    <StackPanel Spacing="8">
+                      <TextBlock Classes="h" Text="БЫСТРЫЕ ДЕЙСТВИЯ"/>
+                      <Button Classes="qa" Click="OpenSite_Click">
+                        <Grid ColumnDefinitions="auto,*">
+                          <Path Grid.Column="0" Data="M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 M2 12 H22 M12 2 C8 6 8 18 12 22 M12 2 C16 6 16 18 12 22" Stroke="#A9B4BD" StrokeThickness="1.5" Width="20" Height="20" VerticalAlignment="Center"/>
+                          <StackPanel Grid.Column="1" Margin="10,0,0,0" Spacing="1">
+                            <TextBlock Text="Наш сайт" FontSize="13" FontWeight="SemiBold" Foreground="#E6F2F8"/>
+                            <TextBlock Text="requiersite.vercel.app" FontSize="10" Foreground="#7FA8BC"/>
+                          </StackPanel>
+                        </Grid>
+                      </Button>
+                      <Button Classes="qa" Click="CallGardy_Click">
+                        <Grid ColumnDefinitions="auto,*">
+                          <Image Grid.Column="0" Source="avares://RequierEDR_X/Assets/Gardy/gardyhelper.png" Width="20" Height="20" VerticalAlignment="Center"/>
+                          <StackPanel Grid.Column="1" Margin="10,0,0,0" Spacing="1">
+                            <TextBlock Text="Позвать Gardy" FontSize="13" FontWeight="SemiBold" Foreground="#E6F2F8"/>
+                            <TextBlock Text="нейропомощник" FontSize="10" Foreground="#7FA8BC"/>
+                          </StackPanel>
+                        </Grid>
+                      </Button>
+                      <Button Classes="qa" Click="QuickScan_Click">
+                        <Grid ColumnDefinitions="auto,*">
+                          <Path Grid.Column="0" Data="M13 2 L4 14 H11 L9 22 L20 9 H13 Z" Stroke="#A9B4BD" StrokeThickness="1.5" StrokeJoin="Round" Width="20" Height="20" VerticalAlignment="Center"/>
+                          <StackPanel Grid.Column="1" Margin="10,0,0,0" Spacing="1">
+                            <TextBlock Text="Быстрый старт" FontSize="13" FontWeight="SemiBold" Foreground="#E6F2F8"/>
+                            <TextBlock Text="скан по базовым параметрам" FontSize="10" Foreground="#7FA8BC"/>
+                          </StackPanel>
+                        </Grid>
+                      </Button>
+                    </StackPanel>
+                  </Border>
+
+                  <Border Classes="panel">
+                    <StackPanel Spacing="6">
+                      <Grid ColumnDefinitions="auto,*">
+                        <TextBlock Grid.Column="0" Text="БЫСТРЫЙ СТАРТ" FontSize="11" FontWeight="Bold" Foreground="#E6F2F8"/>
+                        <TextBlock Grid.Column="1" x:Name="ScanStatusText" Text="не запускался" FontSize="10" Foreground="#7FA8BC" TextAlignment="Right" TextWrapping="Wrap"/>
+                      </Grid>
+                      <ScrollViewer MaxHeight="140">
+                        <ItemsControl x:Name="ScanList">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="scan:ScanFinding">
+                              <Grid ColumnDefinitions="auto,*,auto" Margin="0,5">
+                                <Ellipse Grid.Column="0" Width="8" Height="8" Fill="{Binding Severity, Converter={StaticResource SeverityBrush}}" VerticalAlignment="Top" Margin="0,6,10,0"/>
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                  <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="#E6F2F8"/>
+                                  <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="{Binding Severity, Converter={StaticResource SeverityText}}" FontSize="10" Foreground="#8A949C" VerticalAlignment="Center"/>
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </ScrollViewer>
+                    </StackPanel>
+                  </Border>
+
+                  <Border Classes="panel">
+                    <StackPanel Spacing="6">
+                      <TextBlock Classes="h" Text="ТЕЛЕМЕТРИЯ"/>
+                      <Grid ColumnDefinitions="*,auto" RowDefinitions="auto,auto,auto,auto" RowSpacing="5">
+                        <TextBlock Grid.Row="0" Text="Событий обработано" FontSize="11" Foreground="#7FA8BC"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="TDashEvents" Classes="tech"/>
+                        <TextBlock Grid.Row="1" Text="Время работы" FontSize="11" Foreground="#7FA8BC"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="TDashUptime" Classes="tech"/>
+                        <TextBlock Grid.Row="2" Text="Источник" FontSize="11" Foreground="#7FA8BC"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="TDashSource" Classes="tech"/>
+                        <TextBlock Grid.Row="3" Text="Загрузка" FontSize="11" Foreground="#7FA8BC"/>
+                        <TextBlock Grid.Row="3" Grid.Column="1" x:Name="TDashBoot" Classes="tech"/>
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Grid>
+            </Grid>
+          </ScrollViewer>
+        </Grid>
+
+        <!-- PROCESSES PAGE · GRAPH -->
+        <Grid x:Name="ProcessesPage" IsVisible="False" RowDefinitions="auto,auto,*" Margin="24,18">
+          <Grid Grid.Row="0" ColumnDefinitions="*,auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="ГРАФ ПРОЦЕССОВ" FontSize="18" FontWeight="Bold" Foreground="#E6F2F8"/>
+              <Border Background="#2A343D" CornerRadius="3" Padding="6,2" VerticalAlignment="Center">
+                <TextBlock Text="ЖИВОЙ" FontSize="10" FontWeight="Bold" Foreground="#A9B4BD"/>
+              </Border>
+            </StackPanel>
+            <TextBlock Grid.Column="1" x:Name="BootText" Text="" FontSize="11" Foreground="#8A949C" VerticalAlignment="Center"/>
+          </Grid>
+
+          <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="12" Margin="0,14">
+            <Border Grid.Column="0" Background="#0E2430" CornerRadius="8" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h" Text="ПРОЦЕССЫ"/>
+                <TextBlock Classes="stat" x:Name="ProcCountText" Text="–"/>
+                <TextBlock Text="живая цепочка" FontSize="11" Foreground="#A9B4BD"/>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Background="#0E2430" CornerRadius="8" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h" Text="ВРЕМЯ РАБОТЫ"/>
+                <TextBlock Classes="stat" x:Name="TelUptime" Text="–"/>
+                <TextBlock Text="агент" FontSize="11" Foreground="#8A949C"/>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Background="#0E2430" CornerRadius="8" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h" Text="ИСТОЧНИК"/>
+                <TextBlock Classes="stat" x:Name="TelSource" Text="/proc"/>
+                <TextBlock Text="источник процессов" FontSize="11" Foreground="#8A949C"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <Grid Grid.Row="2" ColumnDefinitions="*,300" ColumnSpacing="12">
+            <Border Grid.Column="0" Background="#0E2430" CornerRadius="8" ClipToBounds="True">
+              <controls:ProcessGraphControl x:Name="ProcessGraph"/>
+            </Border>
+
+            <Border Grid.Column="1" Classes="panel">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,auto,auto">
+                  <TextBlock Grid.Column="0" Classes="h" Text="ДЕТАЛИ ПРОЦЕССА" VerticalAlignment="Center"/>
+                  <Button Grid.Column="1" Classes="learn" FontSize="10" Padding="10,3" Content="Фокус" Click="FocusMode_Click" Margin="0,0,6,0"/>
+                  <Button Grid.Column="2" Classes="learn" FontSize="10" Padding="10,3" Content="Сброс вида" Click="ResetView_Click"/>
+                </Grid>
+                <Border Background="#0B1B26" CornerRadius="6" Padding="10,6">
+                  <Grid ColumnDefinitions="*,auto">
+                    <TextBlock Grid.Column="0" Text="СОБЫТИЙ ОБРАБОТАНО" FontSize="10" FontWeight="SemiBold" Foreground="#8A949C" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" x:Name="TelEvents" Text="0" FontFamily="Consolas, monospace" FontSize="12" Foreground="#C9E1EC"/>
+                  </Grid>
+                </Border>
+                <TextBlock x:Name="DetailHint" Text="Нажмите на узел графа, чтобы увидеть детали."
+                           FontSize="12" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+                <StackPanel x:Name="DetailBody" IsVisible="False" Spacing="6">
+                  <TextBlock x:Name="DetailName" FontSize="16" FontWeight="Bold" Foreground="#E6F2F8"/>
+                  <Grid ColumnDefinitions="auto,*" RowDefinitions="auto,auto,auto" RowSpacing="4">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="PID" Classes="h"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="DetailPid" Classes="tech" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="РОДИТЕЛЬ" Classes="h"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="DetailPpid" Classes="tech" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="ЗАПУЩЕН" Classes="h"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="DetailTime" Classes="tech" HorizontalAlignment="Right"/>
+                  </Grid>
+                  <TextBlock Classes="h" Text="КОМАНДНАЯ СТРОКА"/>
+                  <Border Background="#0B1B26" CornerRadius="6" Padding="10">
+                    <TextBlock x:Name="DetailCmd" FontFamily="Consolas, monospace" FontSize="11" Foreground="#C9E1EC" TextWrapping="Wrap"/>
+                  </Border>
+                  <TextBlock Classes="h" Text="ДОЧЕРНИЕ"/>
+                  <TextBlock x:Name="DetailChildren" FontFamily="Consolas, monospace" FontSize="11" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+                </StackPanel>
+                <TextBlock Text="Колесо мыши - масштаб · ЛКМ + перетаскивание - панорама" FontSize="10" Foreground="#6E7A83" TextWrapping="Wrap" Margin="0,8,0,0"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Grid>
+
+        <!-- CORE SHIELDS PAGE -->
+        <Grid x:Name="CoreShieldsPage" IsVisible="False" RowDefinitions="auto,auto,*" Margin="24,18">
+          <Grid Grid.Row="0" ColumnDefinitions="*,auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="ЩИТЫ ЗАЩИТЫ" FontSize="18" FontWeight="Bold" Foreground="#E6F2F8"/>
+              <Border Background="#2A343D" CornerRadius="3" Padding="6,2" VerticalAlignment="Center">
+                <TextBlock x:Name="ShieldsSummaryBadge" Text="ПРОВЕРКА" FontSize="10" FontWeight="Bold" Foreground="#A9B4BD"/>
+              </Border>
+            </StackPanel>
+            <Button Grid.Column="1" Classes="learn" Content="Проверить снова" Click="RecheckShields_Click"/>
+          </Grid>
+          <TextBlock Grid.Row="1" x:Name="ShieldsSummaryText" Text="" FontSize="12" Foreground="#7FA8BC" Margin="0,8,0,12" TextWrapping="Wrap"/>
+          <ScrollViewer Grid.Row="2">
+            <StackPanel Spacing="12">
+            <ItemsControl x:Name="ShieldList">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="svc:ShieldCheck">
+                  <Border Background="#0E2430" CornerRadius="8" Padding="14" Margin="0,0,0,8">
+                    <Grid ColumnDefinitions="auto,*,auto">
+                      <Ellipse Grid.Column="0" Width="10" Height="10" Fill="{Binding StateBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                      <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="#E6F2F8"/>
+                        <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Text="{Binding StateText}" FontSize="11" FontWeight="SemiBold"
+                                 Foreground="{Binding StateBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+              <Border Background="#0E2430" CornerRadius="8" Padding="14">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="h" Text="REQUIER LAB · РЕШЕНИЯ"/>
+                  <ItemsControl x:Name="LabDecisionsList">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="lab:TriageDecision">
+                        <Grid ColumnDefinitions="auto,*,auto" Margin="0,3">
+                          <TextBlock Grid.Column="0" Text="{Binding Action}" FontSize="11" FontWeight="SemiBold" Foreground="#FFB020" Margin="0,0,10,0"/>
+                          <StackPanel Grid.Column="1" Spacing="1">
+                            <TextBlock Text="{Binding Process}" FontSize="12" Foreground="#E6F2F8"/>
+                            <TextBlock Text="{Binding Reason}" FontSize="10" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+                          </StackPanel>
+                          <TextBlock Grid.Column="2" Text="{Binding LabVerdict}" FontSize="10" Foreground="#8A949C" VerticalAlignment="Center"/>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+
+        <!-- GARDY HELPER PAGE -->
+        <Grid x:Name="GardyPage" IsVisible="False" RowDefinitions="auto,*" Margin="24,18">
+          <Border Grid.Row="0" Height="150" CornerRadius="10" ClipToBounds="True" Background="#102A38">
+            <Grid>
+              <Border>
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                    <GradientStop Color="#1A3D4D" Offset="0"/>
+                    <GradientStop Color="#0E2430" Offset="0.6"/>
+                    <GradientStop Color="#0B1B26" Offset="1"/>
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+              <Grid ColumnDefinitions="*,auto" Margin="170,14,22,14">
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="4">
+                  <TextBlock Text="GardyHelper · ваш ИИ-ассистент безопасности" FontSize="20" FontWeight="Bold" Foreground="#E6F2F8"/>
+                  <TextBlock Text="Всегда на связи, отвечает на вопросы и объясняет состояние системы" FontSize="12" Foreground="#A9C6D4"/>
+                  <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                    <Border Background="#15251C" CornerRadius="8" Padding="8,2"><TextBlock Text="В сети" FontSize="10" Foreground="#3DDC97"/></Border>
+                    <Border Background="#232D35" CornerRadius="8" Padding="8,2"><TextBlock Text="Gardy API" FontSize="10" Foreground="#A9B4BD"/></Border>
+                    <Border Background="#232D35" CornerRadius="8" Padding="8,2"><TextBlock Text="Анализ угроз" FontSize="10" Foreground="#A9B4BD"/></Border>
+                  </StackPanel>
+                </StackPanel>
+              </Grid>
+            </Grid>
+          </Border>
+
+          <Grid Grid.Row="1" ColumnDefinitions="*,300" ColumnSpacing="12" Margin="0,12,0,0">
+            <Border Grid.Column="0" Classes="panel" Padding="0">
+              <Grid RowDefinitions="*,auto">
+                <ScrollViewer Grid.Row="0" x:Name="GardyChatScroll" Padding="14">
+                  <StackPanel Spacing="4">
+                    <ItemsControl x:Name="GardyChatList">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="local:GardyBubble">
+                          <Grid ColumnDefinitions="auto,*" Margin="0,4">
+                            <Image Grid.Column="0" Source="{Binding Avatar}" Width="26" Height="26" VerticalAlignment="Top" IsVisible="{Binding ShowAvatar}"/>
+                            <Border Grid.Column="1" Background="{Binding BubbleBrush}" CornerRadius="10" Padding="12,8"
+                                    HorizontalAlignment="{Binding Align}" MaxWidth="540">
+                              <StackPanel Spacing="3">
+                                <TextBlock Text="{Binding Header}" FontSize="10" Foreground="#8A949C" IsVisible="{Binding ShowHeader}"/>
+                                <TextBlock Text="{Binding Text}" FontSize="13" Foreground="#E6F2F8" TextWrapping="Wrap"/>
+                              </StackPanel>
+                            </Border>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,10,0,0">
+                      <Button Classes="learn" FontSize="11" Padding="10,4" Content="Проверить систему на угрозы" Tag="Проверить систему на угрозы" Click="Suggestion_Click"/>
+                      <Button Classes="learn" FontSize="11" Padding="10,4" Content="Что такое Requier ID?" Tag="Что такое Requier ID?" Click="Suggestion_Click"/>
+                      <Button Classes="learn" FontSize="11" Padding="10,4" Content="Как настроить файрвол?" Tag="Как настроить файрвол?" Click="Suggestion_Click"/>
+                    </StackPanel>
+                  </StackPanel>
+                </ScrollViewer>
+                <Border Grid.Row="1" BorderBrush="#1B3A4C" BorderThickness="0,1,0,0" Padding="12,10">
+                  <Grid ColumnDefinitions="*,auto" ColumnSpacing="8">
+                    <TextBox x:Name="GardyPageInput" Watermark="Спросить Gardy…" FontSize="13"/>
+                    <Button Grid.Column="1" Classes="learn" Click="GardyPageSend_Click"><StackPanel Orientation="Horizontal" Spacing="6"><Image Source="avares://RequierEDR_X/Assets/Icons/send.png" Width="14" Height="14"/><TextBlock Text="Отправить" VerticalAlignment="Center"/></StackPanel></Button>
+                  </Grid>
+                </Border>
+              </Grid>
+            </Border>
+
+            <StackPanel Grid.Column="1" Spacing="12">
+              <Border Classes="panel">
+                <StackPanel Spacing="8">
+                  <Image Source="avares://RequierEDR_X/Assets/Gardy/state_idea.png" Height="84" Stretch="Uniform" HorizontalAlignment="Center"/>
+                  <TextBlock Text="Статус GardyHelper" FontSize="14" FontWeight="SemiBold" Foreground="#E6F2F8" HorizontalAlignment="Center"/>
+                  <Grid ColumnDefinitions="*,auto" RowDefinitions="auto,auto,auto" RowSpacing="5">
+                    <TextBlock Grid.Row="0" Text="Активность" FontSize="11" Foreground="#7FA8BC"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="Мониторинг" FontSize="11" Foreground="#3DDC97" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="1" Text="Уровень доверия" FontSize="11" Foreground="#7FA8BC"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="100%" FontSize="11" Foreground="#A9C6D4" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="2" Text="База знаний" FontSize="11" Foreground="#7FA8BC"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="с сайта Requier" FontSize="11" Foreground="#A9C6D4" HorizontalAlignment="Right"/>
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="panel">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Состояние системы" FontSize="14" FontWeight="SemiBold" Foreground="#E6F2F8"/>
+                  <Grid ColumnDefinitions="*,auto" RowDefinitions="auto,auto,auto,auto" RowSpacing="5">
+                    <TextBlock Grid.Row="0" Text="Процессы" FontSize="11" Foreground="#7FA8BC"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="GardySysProcesses" Classes="tech" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="1" Text="Щиты защиты" FontSize="11" Foreground="#7FA8BC"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="GardySysShields" Classes="tech" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="2" Text="Облако Requier" FontSize="11" Foreground="#7FA8BC"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="GardySysCloud" Classes="tech" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="3" Text="Сеть" FontSize="11" Foreground="#7FA8BC"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="инспектор" FontSize="11" Foreground="#A9C6D4" HorizontalAlignment="Right"/>
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="panel">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Быстрые инструменты" FontSize="14" FontWeight="SemiBold" Foreground="#E6F2F8"/>
+                  <Button Classes="qa" Click="GardyQuickScan_Click"><TextBlock Text="Запустить сканирование" FontSize="12" Foreground="#E6F2F8"/></Button>
+                  <Button Classes="qa" Click="OpenSite_Click"><TextBlock Text="Открыть сайт Requier" FontSize="12" Foreground="#E6F2F8"/></Button>
+                  <Button Classes="qa" Click="ClearChat_Click"><TextBlock Text="Очистить чат" FontSize="12" Foreground="#E6F2F8"/></Button>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Grid>
+                  <Image Grid.Row="0" Source="avares://RequierEDR_X/Assets/Gardy/GardySit.png" Height="176"
+                 VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="18,0,0,-26" IsHitTestVisible="False"/>
+        </Grid>
+
+        <!-- VIRUS SCAN PAGE -->
+        <Grid x:Name="VirusScanPage" IsVisible="False" RowDefinitions="auto,auto,auto,auto,*" Margin="24,18">
+          <Grid Grid.Row="0" ColumnDefinitions="*,auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="ИНСПЕКТОР УГРОЗ" FontSize="18" FontWeight="Bold" Foreground="#E6F2F8"/>
+              <Border Background="#2A343D" CornerRadius="3" Padding="6,2" VerticalAlignment="Center">
+                <TextBlock Text="ФАЙЛОВЫЙ ДВИЖОК · СИГНАТУРЫ" FontSize="10" FontWeight="Bold" Foreground="#A9B4BD"/>
+              </Border>
+            </StackPanel>
+          </Grid>
+
+          <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10" Margin="0,14">
+            <Button Classes="learn" Click="QuickFileScan_Click"><StackPanel Orientation="Horizontal" Spacing="6"><Image Source="avares://RequierEDR_X/Assets/Icons/scan.png" Width="14" Height="14"/><TextBlock Text="Быстрый скан" VerticalAlignment="Center"/></StackPanel></Button>
+            <Button Classes="learn" Click="PickFolder_Click"><StackPanel Orientation="Horizontal" Spacing="6"><Image Source="avares://RequierEDR_X/Assets/Icons/folder-open.png" Width="14" Height="14"/><TextBlock Text="Выбрать папку…" VerticalAlignment="Center"/></StackPanel></Button>
+            <Button Classes="learn" Click="PickFile_Click"><StackPanel Orientation="Horizontal" Spacing="6"><Image Source="avares://RequierEDR_X/Assets/Icons/file.png" Width="14" Height="14"/><TextBlock Text="Файл…" VerticalAlignment="Center"/></StackPanel></Button>
+            <Button x:Name="StopScanBtn" Classes="learn" Content="Остановить" IsEnabled="False" Click="StopFileScan_Click"
+                    Background="#4A1A1A" Foreground="#FFB4B4"/>
+          </StackPanel>
+
+          <!-- PROGRESS BANNER -->
+          <Border Grid.Row="2" Background="#0E2430" CornerRadius="8" Padding="14" Margin="0,0,0,12">
+            <Grid RowDefinitions="auto,auto" ColumnDefinitions="*,auto">
+              <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2">
+                <TextBlock x:Name="ScanHeadline" Text="Сканирование не запущено" FontSize="13" FontWeight="SemiBold" Foreground="#E6F2F8"/>
+                <TextBlock x:Name="ScanSubline" Text="Выберите область или нажмите «Быстрый скан»" FontSize="11" Foreground="#7FA8BC"/>
+              </StackPanel>
+              <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ScanPercentText" Text="" Classes="tech" Foreground="#A9B4BD" VerticalAlignment="Center"/>
+              <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" x:Name="FileScanProgressBar" Height="6" IsIndeterminate="True" IsVisible="False"
+                           Margin="0,10,0,0" Foreground="#A9B4BD" Background="#0B1B26"/>
+            </Grid>
+          </Border>
+
+          <!-- STAT CARDS -->
+          <Grid Grid.Row="3" ColumnDefinitions="*,*,*,*" ColumnSpacing="12" Margin="0,0,0,12">
+            <Border Grid.Column="0" Background="#0E2430" CornerRadius="8" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h" Text="ПРОВЕРЕНО ФАЙЛОВ"/>
+                <TextBlock x:Name="FileScanCheckedFiles" Classes="stat" Text="0"/>
+                <TextBlock Text="в этом скане" FontSize="11" Foreground="#8A949C"/>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Background="#0E2430" CornerRadius="8" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h" Text="ОБНАРУЖЕНО УГРОЗ"/>
+                <TextBlock x:Name="FileScanThreats" Classes="stat" Text="0"/>
+                <TextBlock Text="высокий уровень и выше" FontSize="11" Foreground="#8A949C"/>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Background="#0E2430" CornerRadius="8" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h" Text="ПОДОЗРИТЕЛЬНЫЕ ОБЪЕКТЫ"/>
+                <TextBlock x:Name="FileScanSuspicious" Classes="stat" Text="0"/>
+                <TextBlock Text="средний уровень и ниже" FontSize="11" Foreground="#8A949C"/>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="3" Background="#0E2430" CornerRadius="8" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h" Text="ТЕКУЩИЙ ФАЙЛ"/>
+                <TextBlock x:Name="FileScanCurrentFile" Text="—" FontSize="11" FontFamily="Consolas, monospace" Foreground="#C9E1EC" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="обрабатывается сейчас" FontSize="11" Foreground="#8A949C"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <!-- RESULTS + INSPECTOR + LOG -->
+          <Grid Grid.Row="4" ColumnDefinitions="*,340" ColumnSpacing="12" RowDefinitions="*,auto">
+            <Border Grid.Row="0" Grid.Column="0" Classes="panel" Padding="0">
+              <Grid RowDefinitions="auto,auto,*">
+                <Grid Grid.Row="0" ColumnDefinitions="*,auto" Margin="14,12,14,0">
+                  <TextBlock Grid.Column="0" Text="ОБНАРУЖЕННЫЕ УГРОЗЫ" FontSize="13" FontWeight="Bold" Foreground="#E6F2F8"/>
+                  <TextBlock Grid.Column="1" x:Name="FileScanResultsCount" Text="0" FontSize="11" Foreground="#8A949C"/>
+                </Grid>
+                <Border Grid.Row="1" Background="#0B1B26" CornerRadius="5" Padding="16,6" Margin="14,10">
+                  <Grid ColumnDefinitions="70,*,*,160,90">
+                    <TextBlock Grid.Column="0" Classes="th" Text="УРОВЕНЬ"/>
+                    <TextBlock Grid.Column="1" Classes="th" Text="ПРАВИЛО"/>
+                    <TextBlock Grid.Column="2" Classes="th" Text="ФАЙЛ"/>
+                    <TextBlock Grid.Column="3" Classes="th" Text="SHA-256"/>
+                    <TextBlock Grid.Column="4" Classes="th" Text="СТАТУС"/>
+                  </Grid>
+                </Border>
+                <ListBox Grid.Row="2" x:Name="FileScanResults" Background="Transparent" BorderThickness="0"
+                         SelectionChanged="FileScanResults_SelectionChanged">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="scan:ScanFinding">
+                      <Grid ColumnDefinitions="70,*,*,160,90" Margin="6,3">
+                        <Border Grid.Column="0" Background="#12252F" CornerRadius="3" Padding="5,1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Severity, Converter={StaticResource SeverityText}}" FontSize="9" FontWeight="Bold"
+                                     Foreground="{Binding Severity, Converter={StaticResource SeverityBrush}}"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="#E6F2F8" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding Code}" FontSize="10" Foreground="#8A949C"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="{Binding Path}" FontSize="11" Foreground="#A9C6D4" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="{Binding Hash}" FontFamily="Consolas, monospace" FontSize="10" Foreground="#7FA8BC" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        <Border Grid.Column="4" Background="#3A4650" CornerRadius="3" Padding="6,1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                          <TextBlock Text="Обнаружено" FontSize="9" Foreground="#A9B4BD"/>
+                        </Border>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
+            </Border>
+
+            <Border Grid.Row="0" Grid.Column="1" Classes="panel">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h" Text="ИНСПЕКТОР УГРОЗ"/>
+                <TextBlock x:Name="InspectorHint" Text="Выберите объект в таблице, чтобы увидеть детали." FontSize="12" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+                <StackPanel x:Name="InspectorBody" IsVisible="False" Spacing="8">
+                  <TextBlock x:Name="InspectorTitle" FontSize="16" FontWeight="Bold" Foreground="#E6F2F8" TextWrapping="Wrap"/>
+                  <Grid ColumnDefinitions="auto,*" RowDefinitions="auto,auto,auto,auto" RowSpacing="4">
+                    <TextBlock Grid.Row="0" Text="УРОВЕНЬ" Classes="h"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="InspectorSeverity" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="1" Text="ПРАВИЛО" Classes="h"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="InspectorCode" Classes="tech" FontSize="11" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="2" Text="ФАЙЛ" Classes="h"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="InspectorPath" FontSize="11" Foreground="#A9C6D4" TextWrapping="Wrap" HorizontalAlignment="Right" TextAlignment="Right"/>
+                    <TextBlock Grid.Row="3" Text="SHA-256" Classes="h"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="InspectorHash" FontFamily="Consolas, monospace" FontSize="10" Foreground="#7FA8BC" TextWrapping="Wrap" HorizontalAlignment="Right" TextAlignment="Right"/>
+                  </Grid>
+                  <TextBlock Classes="h" Text="ДЕЙСТВИЯ"/>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Classes="learn" Content="Открыть папку" FontSize="11" Padding="12,5" Click="OpenFindingFolder_Click"/>
+                    <Button Classes="learn" Content="Копировать хеш" FontSize="11" Padding="12,5" Click="CopyFindingHash_Click"/>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="panel" Margin="0,12,0,0">
+              <Grid RowDefinitions="auto,*">
+                <TextBlock Grid.Row="0" Classes="h" Text="ЖУРНАЛ СКАНИРОВАНИЯ"/>
+                <ScrollViewer Grid.Row="1" MaxHeight="130">
+                  <ItemsControl x:Name="ScanLogList">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="local:LogLine">
+                        <TextBlock Text="{Binding Text}" FontFamily="Consolas, monospace" FontSize="11" Foreground="{Binding Brush}" Margin="0,1"/>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Grid>
+            </Border>
+          </Grid>
+        </Grid>
+
+        <!-- ACCOUNT PAGE -->
+        <Grid x:Name="AccountPage" IsVisible="False" RowDefinitions="auto,*" Margin="24,18">
+          <Grid Grid.Row="0" ColumnDefinitions="auto,auto,*,auto">
+            <TextBlock Grid.Column="0" Text="ЛИЧНЫЙ КАБИНЕТ" FontSize="18" FontWeight="Bold" Foreground="#E6F2F8" VerticalAlignment="Center"/>
+            <Border Grid.Column="1" Background="#2A343D" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+              <TextBlock x:Name="AccountHeaderChip" Text="Requier ID: ----------" FontSize="10" Foreground="#A9B4BD"/>
+            </Border>
+            <Border Grid.Column="3" Background="#15251C" BorderBrush="#2A4636" BorderThickness="1" CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Path Data="M12 2 L20 5 V11 C20 16 16.5 20 12 22 C7.5 20 4 16 4 11 V5 Z" Stroke="#3DDC97" StrokeThickness="1.5" Stretch="Uniform" Width="12" Height="12" VerticalAlignment="Center"/>
+                <TextBlock x:Name="SecStatusBadge" Text="Безопасность: активна" FontSize="11" Foreground="#3DDC97" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <ScrollViewer Grid.Row="1" Margin="0,14,0,0">
+            <StackPanel Spacing="12">
+
+              <!-- account + subscription -->
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Border Grid.Column="0" Classes="panel">
+                  <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="auto,*">
+                      <Border Grid.Column="0" Width="64" Height="64" CornerRadius="10" Background="#2A343D">
+                        <Image x:Name="AccountAvatar" Source="avares://RequierEDR_X/Assets/RequierRbukva.png" Width="56" Height="56"/>
+                      </Border>
+                      <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock x:Name="AccountIdText" Text="Requier ID: ----------" FontSize="18" FontWeight="Bold" Foreground="#E6F2F8"/>
+                        <TextBlock x:Name="AccountEmailText" Text="вход не выполнен" FontSize="12" Foreground="#7FA8BC"/>
+                        <StackPanel x:Name="VerifiedRow" Orientation="Horizontal" Spacing="5" IsVisible="False">
+                          <Path Data="M3 7 L6 10 L11 3" Stroke="#3DDC97" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Width="10" Height="10" VerticalAlignment="Center"/>
+                          <TextBlock Text="Верифицирован" FontSize="10" Foreground="#3DDC97"/>
+                        </StackPanel>
+                      </StackPanel>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="learn" Content="Перейти на сайт" Click="OpenSite_Click"/>
+                      <Button x:Name="SignInBtn" Classes="learn" Content="Войти" Click="SignIn_Click"/>
+                      <Button x:Name="SignOutBtn" Classes="learn" Content="Выйти" Click="SignOut_Click" Background="#4A1A1A" Foreground="#FFB4B4" IsVisible="False"/>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Classes="panel">
+                  <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,auto">
+                      <TextBlock Grid.Column="0" Classes="h" Text="ПОДПИСКА" VerticalAlignment="Center"/>
+                      <TextBlock Grid.Column="1" Text="синхронизируется с сайтом" FontSize="10" Foreground="#6E93A6" VerticalAlignment="Center"/>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock x:Name="AccountPlanText" Text="FREE" FontSize="22" FontWeight="Bold" Foreground="#E6F2F8"/>
+                      <TextBlock Text="∞" FontSize="26" FontWeight="Bold" Foreground="#3DDC97" VerticalAlignment="Center"/>
+                      <TextBlock Text="бессрочно" FontSize="11" Foreground="#6E93A6" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    </StackPanel>
+                    <Border Background="#16303D" CornerRadius="8" Padding="12">
+                      <Grid ColumnDefinitions="*,auto">
+                        <StackPanel Grid.Column="0" Spacing="2">
+                          <TextBlock x:Name="PlanUpsellTitle" Text="УЛУЧШИТЬ ПОДПИСКУ" FontSize="13" FontWeight="Bold" Foreground="#E6F2F8"/>
+                          <TextBlock x:Name="PlanUpsellText" Text="Доступны тарифы START, Бизнес и Enterprise." FontSize="10" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button x:Name="PlanUpsellBtn" Grid.Column="1" Classes="learn" Content="Сменить тариф" Click="Upgrade_Click" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        <Button Grid.Column="2" Classes="learn" Content="Синхронизировать" Click="SyncPlan_Click" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                      </Grid>
+                    </Border>
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <!-- device registration -->
+              <Border x:Name="InviteCard" Classes="panel">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="h" Text="РЕГИСТРАЦИЯ УСТРОЙСТВА"/>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="learn" Content="Создать инвайт" Click="CreateInvite_Click"/>
+                    <Button x:Name="OpenInviteBtn" Classes="learn" Content="Открыть инвайт" Click="OpenInvite_Click" IsEnabled="False"/>
+                    <Button Classes="learn" Content="Копировать ссылку" Click="CopyInvite_Click"/>
+                  </StackPanel>
+                  <TextBlock x:Name="InviteText" Text="" FontFamily="Consolas, monospace" FontSize="11" Foreground="#C9E1EC" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Border>
+
+              <!-- three info cards -->
+              <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                <Border Grid.Column="0" Classes="panel">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="Безопасность аккаунта" FontSize="14" FontWeight="SemiBold" Foreground="#E6F2F8"/>
+                    <Grid ColumnDefinitions="auto,*" RowDefinitions="auto,auto" RowSpacing="6">
+                      <TextBlock Grid.Row="0" Text="Вход по коду на почту" FontSize="11" Foreground="#7FA8BC"/>
+                      <TextBlock Grid.Row="0" Grid.Column="1" Text="Включён" FontSize="11" Foreground="#3DDC97" HorizontalAlignment="Right"/>
+                      <TextBlock Grid.Row="1" Text="Google OAuth" FontSize="11" Foreground="#7FA8BC"/>
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="Доступен" FontSize="11" Foreground="#3DDC97" HorizontalAlignment="Right"/>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="panel">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="Статистика защиты" FontSize="14" FontWeight="SemiBold" Foreground="#E6F2F8"/>
+                    <Grid ColumnDefinitions="*,auto" RowDefinitions="auto,auto,auto" RowSpacing="6">
+                      <TextBlock Grid.Row="0" Text="Обнаружения" FontSize="11" Foreground="#7FA8BC"/>
+                      <TextBlock Grid.Row="0" Grid.Column="1" x:Name="StatThreats" Text="0" FontFamily="Consolas, monospace" FontSize="12" Foreground="#E6F2F8"/>
+                      <TextBlock Grid.Row="1" Text="События" FontSize="11" Foreground="#7FA8BC"/>
+                      <TextBlock Grid.Row="1" Grid.Column="1" x:Name="StatEvents" Text="0" FontFamily="Consolas, monospace" FontSize="12" Foreground="#E6F2F8"/>
+                      <TextBlock Grid.Row="2" Text="Активность агента" FontSize="11" Foreground="#7FA8BC"/>
+                      <TextBlock Grid.Row="2" Grid.Column="1" x:Name="StatUptime" Text="–" FontFamily="Consolas, monospace" FontSize="12" Foreground="#3DDC97"/>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="panel">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="Связанные лицензии и устройства" FontSize="14" FontWeight="SemiBold" Foreground="#E6F2F8"/>
+                    <Grid ColumnDefinitions="*,auto" RowDefinitions="auto,auto" RowSpacing="6">
+                      <TextBlock Grid.Row="0" Text="Этот ПК" FontSize="11" Foreground="#7FA8BC"/>
+                      <TextBlock Grid.Row="0" Grid.Column="1" x:Name="DeviceOsText" Text="Linux" FontSize="11" Foreground="#A9C6D4" HorizontalAlignment="Right"/>
+                      <TextBlock Grid.Row="1" Text="Защищено устройств" FontSize="11" Foreground="#7FA8BC"/>
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="1" FontSize="11" Foreground="#3DDC97" HorizontalAlignment="Right"/>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <!-- activity history -->
+              <Border Classes="panel">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="История активности и события" FontSize="14" FontWeight="SemiBold" Foreground="#E6F2F8"/>
+                  <Border Background="#0B1B26" CornerRadius="5" Padding="10,6">
+                    <Grid ColumnDefinitions="*,160,150,100">
+                      <TextBlock Grid.Column="0" Classes="th" Text="СОБЫТИЕ"/>
+                      <TextBlock Grid.Column="1" Classes="th" Text="УСТРОЙСТВО"/>
+                      <TextBlock Grid.Column="2" Classes="th" Text="ДАТА"/>
+                      <TextBlock Grid.Column="3" Classes="th" Text="СТАТУС"/>
+                    </Grid>
+                  </Border>
+                  <ScrollViewer MaxHeight="180">
+                    <ItemsControl x:Name="AccountLogList">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="local:AccountLogEntry">
+                          <Grid ColumnDefinitions="*,160,150,100" Margin="10,2">
+                            <TextBlock Grid.Column="0" Text="{Binding Action}" FontSize="12" Foreground="#E6F2F8"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Device}" FontSize="11" Foreground="#8A949C"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Date}" FontSize="11" Foreground="#8A949C"/>
+                            <TextBlock Grid.Column="3" Text="{Binding Status}" FontSize="11" Foreground="#3DDC97"/>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+
+        <!-- NETWORK INSPECTOR PAGE -->
+        <Grid x:Name="NetworkInspectorPage" IsVisible="False" RowDefinitions="auto,auto,*" Margin="24,18">
+          <Grid Grid.Row="0" ColumnDefinitions="*,auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="СЕТЕВОЙ ИНСПЕКТОР" FontSize="18" FontWeight="Bold" Foreground="#E6F2F8"/>
+              <Border Background="#2A343D" CornerRadius="3" Padding="6,2" VerticalAlignment="Center">
+                <TextBlock Text="СОКЕТЫ · ПРОЦЕССЫ" FontSize="10" FontWeight="Bold" Foreground="#A9B4BD"/>
+              </Border>
+            </StackPanel>
+            <Button Grid.Column="1" Classes="learn" Content="Обновить" Click="RefreshNetwork_Click"/>
+          </Grid>
+
+          <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*" ColumnSpacing="12" Margin="0,14">
+            <Border Grid.Column="0" Background="#0E2430" CornerRadius="8" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h" Text="ВСЕГО СОЕДИНЕНИЙ"/>
+                <TextBlock Classes="stat" x:Name="NetTotal" Text="–"/>
+                <TextBlock Text="TCP + UDP" FontSize="11" Foreground="#6E93A6"/>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Background="#0E2430" CornerRadius="8" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h" Text="УСТАНОВЛЕНО"/>
+                <TextBlock Classes="stat" x:Name="NetEstablished" Text="–"/>
+                <TextBlock Text="established" FontSize="11" Foreground="#3DDC97"/>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Background="#0E2430" CornerRadius="8" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h" Text="ПРОСЛУШИВАНИЕ"/>
+                <TextBlock Classes="stat" x:Name="NetListening" Text="–"/>
+                <TextBlock Text="listen" FontSize="11" Foreground="#E0A93F"/>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="3" Background="#0E2430" CornerRadius="8" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h" Text="ПРОЦЕССОВ"/>
+                <TextBlock Classes="stat" x:Name="NetProcesses" Text="–"/>
+                <TextBlock Text="с сокетами" FontSize="11" Foreground="#6E93A6"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <Grid Grid.Row="2" ColumnDefinitions="*,300" ColumnSpacing="12">
+            <Border Grid.Column="0" Classes="panel" Padding="0">
+              <Grid RowDefinitions="auto,*">
+                <Border Background="#0B1B26" CornerRadius="5" Padding="16,6" Margin="14,10">
+                  <Grid ColumnDefinitions="160,56,64,*,*,90">
+                    <TextBlock Grid.Column="0" Classes="th" Text="ПРОЦЕСС"/>
+                    <TextBlock Grid.Column="1" Classes="th" Text="PID"/>
+                    <TextBlock Grid.Column="2" Classes="th" Text="ПРОТОКОЛ"/>
+                    <TextBlock Grid.Column="3" Classes="th" Text="ЛОКАЛЬНЫЙ АДРЕС"/>
+                    <TextBlock Grid.Column="4" Classes="th" Text="УДАЛЁННЫЙ АДРЕС"/>
+                    <TextBlock Grid.Column="5" Classes="th" Text="СОСТОЯНИЕ"/>
+                  </Grid>
+                </Border>
+                <ScrollViewer Grid.Row="1" Padding="10,0,10,10">
+                  <ListBox x:Name="NetworkList" Background="Transparent" BorderThickness="0" SelectionChanged="NetworkList_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="net:ConnectionInfo">
+                        <Grid ColumnDefinitions="160,56,64,*,*,90" Margin="6,1">
+                          <TextBlock Grid.Column="0" Text="{Binding Process}" FontSize="12" Foreground="#E6F2F8" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Grid.Column="1" Text="{Binding Pid}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#A9B4BD"/>
+                          <TextBlock Grid.Column="2" Text="{Binding Protocol}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#8A949C"/>
+                          <TextBlock Grid.Column="3" Text="{Binding Local}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#C9E1EC"/>
+                          <TextBlock Grid.Column="4" Text="{Binding Remote}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#8A949C"/>
+                          <TextBlock Grid.Column="5" Text="{Binding State}" FontSize="10" Foreground="#8A949C"/>
+                        </Grid>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </ScrollViewer>
+              </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Classes="panel">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h" Text="ДЕТАЛИ СОЕДИНЕНИЯ"/>
+                <TextBlock x:Name="NetDetailHint" Text="Нажмите на соединение в таблице." FontSize="12" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+                <StackPanel x:Name="NetDetailBody" IsVisible="False" Spacing="6">
+                  <TextBlock x:Name="NetDetailTitle" FontSize="16" FontWeight="Bold" Foreground="#E6F2F8" TextWrapping="Wrap"/>
+                  <Grid ColumnDefinitions="auto,*" RowDefinitions="auto,auto,auto,auto,auto" RowSpacing="4">
+                    <TextBlock Grid.Row="0" Text="ТИП" Classes="h"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="NetDetailType" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="1" Text="ДЕРЖИТСЯ" Classes="h"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="NetDetailAge" Classes="tech" FontSize="11" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="2" Text="ЛОКАЛЬНЫЙ" Classes="h"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="NetDetailLocal" Classes="tech" FontSize="11" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="3" Text="УДАЛЁННЫЙ" Classes="h"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="NetDetailRemote" Classes="tech" FontSize="11" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="4" Text="СОСТОЯНИЕ" Classes="h"/>
+                    <TextBlock Grid.Row="4" Grid.Column="1" x:Name="NetDetailState" Classes="tech" FontSize="11" HorizontalAlignment="Right"/>
+                  </Grid>
+                  <TextBlock Classes="h" Text="ПОДОЗРИТЕЛЬНЫЕ ПАКЕТЫ"/>
+                  <Border Background="#0B1B26" CornerRadius="6" Padding="10">
+                    <TextBlock x:Name="NetDetailFlags" FontSize="11" Foreground="#C9E1EC" TextWrapping="Wrap"/>
+                  </Border>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Grid>
+
+        <!-- QUARANTINE PAGE -->
+        <Grid x:Name="QuarantinePage" IsVisible="False" RowDefinitions="auto,auto,auto,*" Margin="24,18">
+          <Grid Grid.Row="0" ColumnDefinitions="auto,auto,*,auto,auto">
+            <TextBlock Grid.Column="0" Text="КАРАНТИН" FontSize="18" FontWeight="Bold" Foreground="#E6F2F8" VerticalAlignment="Center"/>
+            <Border Grid.Column="1" Background="#2A343D" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+              <TextBlock x:Name="QuarantineCountText" Text="0 объектов" FontSize="10" Foreground="#A9B4BD"/>
+            </Border>
+            <Button Grid.Column="3" Classes="learn" Content="Очистить всё" Background="#4A1A1A" Foreground="#FFB4B4" Click="DeleteAllQuarantine_Click" Margin="0,0,8,0"/>
+            <Button Grid.Column="4" Classes="learn" Content="Обновить" Click="RefreshQuarantine_Click"/>
+          </Grid>
+
+          <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="12" Margin="0,14,0,12">
+            <Border Grid.Column="0" Background="#0E2430" CornerRadius="8" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h" Text="ИЗОЛИРОВАНО"/>
+                <TextBlock Classes="stat" x:Name="QuarantineStatCount" Text="0"/>
+                <TextBlock Text="объектов в хранилище" FontSize="11" Foreground="#6E93A6"/>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Background="#0E2430" CornerRadius="8" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h" Text="ЗАНЯТО"/>
+                <TextBlock Classes="stat" x:Name="QuarantineStatSize" Text="0 Б"/>
+                <TextBlock x:Name="QuarantineStatDir" Text="" FontSize="10" Foreground="#6E93A6" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Background="#0E2430" CornerRadius="8" Padding="14">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h" Text="ПОМЕЩЕНО СЕГОДНЯ"/>
+                <TextBlock Classes="stat" x:Name="QuarantineStatToday" Text="0"/>
+                <TextBlock Text="за текущие сутки" FontSize="11" Foreground="#6E93A6"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <Grid Grid.Row="2" ColumnDefinitions="*,auto,auto,auto,auto" ColumnSpacing="8" Margin="0,0,0,10">
+            <TextBox Grid.Column="0" x:Name="QuarantineSearch" Watermark="Поиск по имени, пути, SHA-256…" FontSize="12"
+                     TextChanged="QuarantineSearch_Changed"
+                     Background="#0B1B26" BorderBrush="#1B3A4C" Foreground="#E6F2F8" CornerRadius="14" Padding="12,5"/>
+            <Button Grid.Column="1" Classes="learn" x:Name="QuarantineFilterAll" Content="Все" FontSize="11" Padding="12,5" Click="QuarantineFilter_Click" Tag="all"/>
+            <Button Grid.Column="2" Classes="learn" x:Name="QuarantineFilterCritical" Content="Критические" FontSize="11" Padding="12,5" Click="QuarantineFilter_Click" Tag="critical"/>
+            <Button Grid.Column="3" Classes="learn" x:Name="QuarantineFilterSuspicious" Content="Подозрительные" FontSize="11" Padding="12,5" Click="QuarantineFilter_Click" Tag="suspicious"/>
+            <Button Grid.Column="4" Classes="learn" x:Name="QuarantineFilterUnknown" Content="Не классифицированы" FontSize="11" Padding="12,5" Click="QuarantineFilter_Click" Tag="unknown"/>
+          </Grid>
+
+          <Grid Grid.Row="3" ColumnDefinitions="*,340" ColumnSpacing="12">
+            <Border Grid.Column="0" Classes="panel" Padding="0">
+              <Grid RowDefinitions="auto,*">
+                <Border Background="#0B1B26" CornerRadius="5" Padding="16,6" Margin="14,10">
+                  <Grid ColumnDefinitions="*,160,80,120,90">
+                    <TextBlock Grid.Column="0" Classes="th" Text="ИСХОДНЫЙ ФАЙЛ / ПУТЬ"/>
+                    <TextBlock Grid.Column="1" Classes="th" Text="УГРОЗА"/>
+                    <TextBlock Grid.Column="2" Classes="th" Text="РАЗМЕР"/>
+                    <TextBlock Grid.Column="3" Classes="th" Text="ПОМЕЩЁН"/>
+                    <TextBlock Grid.Column="4" Classes="th" Text="СТАТУС"/>
+                  </Grid>
+                </Border>
+                <ListBox Grid.Row="1" x:Name="QuarantineList" Background="Transparent" BorderThickness="0" SelectionChanged="QuarantineList_SelectionChanged">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="lab:QuarantineItem">
+                      <Grid ColumnDefinitions="*,160,80,120,90" Margin="6,2">
+                        <StackPanel Grid.Column="0" Spacing="1">
+                          <TextBlock Text="{Binding FileName}" FontSize="12" FontWeight="SemiBold" Foreground="#E6F2F8" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding OriginalPath}" FontSize="10" Foreground="#7FA8BC" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" Background="#12252F" CornerRadius="3" Padding="5,1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding ThreatText}" FontSize="9" Foreground="#A9B4BD"/>
+                        </Border>
+                        <TextBlock Grid.Column="2" Text="{Binding SizeText}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#A9B4BD" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="{Binding DateText}" FontSize="11" Foreground="#8A949C" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="4" Text="Изолирован" FontSize="10" Foreground="#7FB6D0" VerticalAlignment="Center"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Classes="panel">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h" Text="ДЕТАЛИ ОБЪЕКТА"/>
+                <TextBlock x:Name="QuarantineHint" Text="Выберите файл из карантина." FontSize="12" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+                <StackPanel x:Name="QuarantineDetail" IsVisible="False" Spacing="6">
+                  <TextBlock x:Name="QuarantineName" FontSize="15" FontWeight="Bold" Foreground="#E6F2F8" TextWrapping="Wrap"/>
+                  <Border Background="#12252F" CornerRadius="3" Padding="6,2" HorizontalAlignment="Left">
+                    <TextBlock x:Name="QuarantineBadge" FontSize="10" FontWeight="SemiBold"/>
+                  </Border>
+                  <Grid ColumnDefinitions="auto,*" RowDefinitions="auto,auto,auto,auto,auto,auto,auto,auto" RowSpacing="4">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="h" Text="ФАЙЛ"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="QuarantineFileName" FontSize="11" Foreground="#A9C6D4" HorizontalAlignment="Right" TextWrapping="Wrap" TextAlignment="Right"/>
+                    <TextBlock Grid.Row="1" Grid.Column="0" Classes="h" Text="УГРОЗА"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="QuarantineThreat" FontSize="11" Foreground="#A9C6D4" HorizontalAlignment="Right" TextWrapping="Wrap" TextAlignment="Right"/>
+                    <TextBlock Grid.Row="2" Grid.Column="0" Classes="h" Text="ИСХОДНЫЙ ПУТЬ"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="QuarantineOriginalPath" FontSize="10" Foreground="#7FA8BC" HorizontalAlignment="Right" TextWrapping="Wrap" TextAlignment="Right"/>
+                    <TextBlock Grid.Row="3" Grid.Column="0" Classes="h" Text="ID В КАРАНТИНЕ"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="QuarantineId" FontFamily="Consolas, monospace" FontSize="10" Foreground="#A9B4BD" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="4" Grid.Column="0" Classes="h" Text="SHA-256"/>
+                    <TextBlock Grid.Row="4" Grid.Column="1" x:Name="QuarantineHash" FontFamily="Consolas, monospace" FontSize="9" Foreground="#7FA8BC" HorizontalAlignment="Right" TextWrapping="Wrap" TextAlignment="Right"/>
+                    <TextBlock Grid.Row="5" Grid.Column="0" Classes="h" Text="ДАТА ПОМЕЩЕНИЯ"/>
+                    <TextBlock Grid.Row="5" Grid.Column="1" x:Name="QuarantineDate" FontSize="11" Foreground="#A9C6D4" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="6" Grid.Column="0" Classes="h" Text="МЕТОД ОБНАРУЖЕНИЯ"/>
+                    <TextBlock Grid.Row="6" Grid.Column="1" x:Name="QuarantineMethod" FontSize="10" Foreground="#7FA8BC" HorizontalAlignment="Right" TextWrapping="Wrap" TextAlignment="Right"/>
+                    <TextBlock Grid.Row="7" Grid.Column="0" Classes="h" Text="ЭНТРОПИЯ"/>
+                    <TextBlock Grid.Row="7" Grid.Column="1" x:Name="QuarantineEntropy" FontSize="10" Foreground="#7FA8BC" HorizontalAlignment="Right"/>
+                  </Grid>
+                  <Button Classes="learn" Content="Удалить навсегда" Background="#4A1A1A" Foreground="#FFB4B4" Click="DeleteQuarantine_Click"/>
+                  <Button Classes="learn" Content="Восстановить" Click="RestoreQuarantine_Click"/>
+                  <Button Classes="learn" Content="Спросить Gardy об этом файле" Click="AskGardyAboutQuarantine_Click"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Grid>
+
+        <!-- RANSOMWARE SHIELD PAGE -->
+        <Grid x:Name="RansomwarePage" IsVisible="False" RowDefinitions="auto,*" Margin="24,18">
+          <Grid Grid.Row="0" ColumnDefinitions="auto,auto,*,auto">
+            <TextBlock Grid.Column="0" Text="АНТИ-ШИФРОВАЛЬЩИК" FontSize="18" FontWeight="Bold" Foreground="#E6F2F8" VerticalAlignment="Center"/>
+            <Border Grid.Column="1" Background="#2A343D" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+              <TextBlock x:Name="RansomBadge" Text="ВЫКЛЮЧЕН" FontSize="10" Foreground="#A9B4BD"/>
+            </Border>
+            <Button Grid.Column="3" x:Name="RansomToggleBtn" Classes="learn" Content="Включить защиту" Click="ToggleRansomware_Click"/>
+          </Grid>
+
+          <Grid Grid.Row="1" ColumnDefinitions="*,320" ColumnSpacing="12" Margin="0,14,0,0">
+            <StackPanel Grid.Column="0" Spacing="12">
+              <Border Classes="panel">
+                <Grid ColumnDefinitions="*,*,*">
+                  <StackPanel Grid.Column="0" Spacing="4">
+                    <TextBlock Classes="h" Text="СОСТОЯНИЕ"/>
+                    <TextBlock x:Name="RansomStatusText" Text="Выключен" FontSize="16" FontWeight="Bold" Foreground="#A9C6D4"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Classes="h" Text="ПАПОК ПОД НАБЛЮДЕНИЕМ"/>
+                    <TextBlock x:Name="RansomDirsText" Text="0" FontSize="16" FontWeight="Bold" Foreground="#E6F2F8"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="4">
+                    <TextBlock Classes="h" Text="КАНАРЕЕК"/>
+                    <TextBlock x:Name="RansomCanaryText" Text="0" FontSize="16" FontWeight="Bold" Foreground="#E6F2F8"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <Border Classes="panel">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,auto">
+                    <TextBlock Grid.Column="0" Text="СРАБАТЫВАНИЯ" FontSize="13" FontWeight="Bold" Foreground="#E6F2F8"/>
+                    <Button Grid.Column="1" Classes="learn" FontSize="10" Padding="10,3" Content="Очистить" Click="ClearRansomAlerts_Click"/>
+                  </Grid>
+                  <ScrollViewer MaxHeight="420">
+                    <ItemsControl x:Name="RansomAlertsList">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="local:RansomAlertLine">
+                          <Grid ColumnDefinitions="70,80,*" Margin="0,3">
+                            <TextBlock Grid.Column="0" Text="{Binding Time}" FontFamily="Consolas, monospace" FontSize="11" Foreground="#8A949C"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Level}" FontSize="10" FontWeight="Bold" Foreground="{Binding Brush}" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="2" Spacing="1">
+                              <TextBlock Text="{Binding Title}" FontSize="12" Foreground="#E6F2F8"/>
+                              <TextBlock Text="{Binding Detail}" FontSize="10" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+                            </StackPanel>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <Border Grid.Column="1" Classes="panel">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h" Text="ЧТО ДЕЛАТЬ ПРИ СРАБАТЫВАНИИ"/>
+                <TextBlock FontSize="12" Foreground="#7FA8BC" TextWrapping="Wrap" Text="При срабатывании процессы-виновники приостанавливаются автоматически. Проверьте раздел «Проверка файлов» и восстановите данные из резервной копии."/>
+                <TextBlock Classes="h" Text="РЕАКЦИЯ"/>
+                <Button x:Name="RansomModeBtn" Classes="learn" FontSize="11" Padding="12,5" HorizontalAlignment="Left" Content="Режим: приостанавливать" Click="ToggleRansomMode_Click"/>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button x:Name="RansomResumeBtn" Classes="learn" FontSize="11" Padding="12,5" Content="Возобновить (0)" IsEnabled="False" Click="ResumeRansomProcesses_Click"/>
+                  <Button x:Name="RansomKillBtn" Classes="learn" FontSize="11" Padding="12,5" Content="Завершить (0)" IsEnabled="False" Background="#4A1A1A" Foreground="#FFB4B4" Click="KillRansomProcesses_Click"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Grid>
+
+        <!-- FIREWALL PAGE -->
+        <Grid x:Name="FirewallPage" IsVisible="False" RowDefinitions="auto,auto,*" Margin="24,18">
+          <Grid Grid.Row="0" ColumnDefinitions="auto,auto,*">
+            <TextBlock Grid.Column="0" Text="ФАЙРВОЛ" FontSize="18" FontWeight="Bold" Foreground="#E6F2F8" VerticalAlignment="Center"/>
+            <Border Grid.Column="1" Background="#2A343D" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+              <TextBlock x:Name="FirewallBadge" Text="NFTABLES" FontSize="10" Foreground="#A9B4BD"/>
+            </Border>
+          </Grid>
+
+          <Grid Grid.Row="1" ColumnDefinitions="*,auto,auto" ColumnSpacing="8" Margin="0,14">
+            <TextBox Grid.Column="0" x:Name="BlockValueBox" Watermark="Домен, URL или IP для блокировки…" FontSize="12"
+                     Background="#0B1B26" BorderBrush="#1B3A4C" Foreground="#E6F2F8" CornerRadius="14" Padding="12,5"/>
+            <Button Grid.Column="1" Classes="learn" Click="BlockValue_Click"><StackPanel Orientation="Horizontal" Spacing="6"><Image Source="avares://RequierEDR_X/Assets/Icons/ban.png" Width="14" Height="14"/><TextBlock Text="Заблокировать" VerticalAlignment="Center"/></StackPanel></Button>
+            <Button Grid.Column="2" Classes="learn" Content="Очистить список" Click="ClearBlocklist_Click"/>
+          </Grid>
+
+          <Grid Grid.Row="2" ColumnDefinitions="*,320" ColumnSpacing="12">
+            <Border Grid.Column="0" Classes="panel" Padding="0">
+              <Grid RowDefinitions="auto,*">
+                <Border Background="#0B1B26" CornerRadius="5" Padding="16,6" Margin="14,10">
+                  <Grid ColumnDefinitions="*,*,120">
+                    <TextBlock Grid.Column="0" Classes="th" Text="ЗНАЧЕНИЕ"/>
+                    <TextBlock Grid.Column="1" Classes="th" Text="АДРЕСА"/>
+                    <TextBlock Grid.Column="2" Classes="th" Text="ДОБАВЛЕНО"/>
+                  </Grid>
+                </Border>
+                <ListBox Grid.Row="1" x:Name="BlockList" Background="Transparent" BorderThickness="0" SelectionChanged="BlockList_SelectionChanged">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="fw:BlockEntry">
+                      <Grid ColumnDefinitions="*,*,120" Margin="6,2">
+                        <TextBlock Grid.Column="0" Text="{Binding Value}" FontSize="12" Foreground="#E6F2F8" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="1" Text="{Binding IpsText}" FontFamily="Consolas, monospace" FontSize="10" Foreground="#7FA8BC" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="2" Text="{Binding DateText}" FontSize="11" Foreground="#8A949C"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Classes="panel">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h" Text="ПРИМЕНЕНИЕ ПРАВИЛ"/>
+                <TextBlock x:Name="FirewallHintText" Text="Правила применяются через nftables и требуют прав администратора. Пароль используется только для команды и не сохраняется." FontSize="11" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+                <TextBox x:Name="SudoPasswordBox" PasswordChar="•" Watermark="Пароль sudo" FontSize="12"
+                         Background="#0B1B26" BorderBrush="#1B3A4C" Foreground="#E6F2F8" CornerRadius="14" Padding="12,5"/>
+                <Button Classes="learn" Content="Применить правила" Click="ApplyFirewall_Click"/>
+                <Button x:Name="UnblockBtn" Classes="learn" Content="Разблокировать выбранное" Click="UnblockSelected_Click" IsEnabled="False"/>
+                <Button Classes="learn" Content="Снять все правила Requier" Click="ClearFirewallRules_Click" Background="#4A1A1A" Foreground="#FFB4B4"/>
+                <TextBlock x:Name="FirewallStatusText" Text="" FontSize="11" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+          <Border x:Name="HeartWarning" Grid.RowSpan="3" IsVisible="False" Background="#D9080B0F">
+            <Border Background="#140B0D" BorderBrush="#8C2E2E" BorderThickness="2" CornerRadius="14" Padding="26" Width="600" VerticalAlignment="Center" HorizontalAlignment="Center">
+              <StackPanel Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Path Data="M12 2 L20 5 V11 C20 16 16.5 20 12 22 C7.5 20 4 16 4 11 V5 Z" Stroke="#FF6B6B" StrokeThickness="1.8" Stretch="Uniform" Width="26" Height="26" VerticalAlignment="Center"/>
+                  <TextBlock Text="ВНИМАНИЕ! ВЫ БЛОКИРУЕТЕ СЕРДЦЕ REQUIER" FontSize="17" FontWeight="Bold" Foreground="#FF8A8A" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Border Background="#2A1212" BorderBrush="#5A2222" BorderThickness="1" CornerRadius="10" Padding="10,5" HorizontalAlignment="Left">
+                  <TextBlock x:Name="HeartWarningValue" Text="" FontFamily="Consolas, monospace" FontSize="12" Foreground="#FFB4B4"/>
+                </Border>
+                <TextBlock FontSize="13" Foreground="#E6C9C9" TextWrapping="Wrap"
+                           Text="Сайт Requier обеспечивает вход в аккаунт, лицензии и связь с облаком. После блокировки приложение будет работать некорректно, системы безопасности откажут, помощник Гарди перестанет отвечать, сертификаты устройства будут отозваны, а доступ к аккаунту и обновлениям - потерян."/>
+                <Border Background="#241010" BorderBrush="#4A1E1E" BorderThickness="1" CornerRadius="10" Padding="10,5" HorizontalAlignment="Left">
+                  <TextBlock Text="Критический системный адрес · блокировка не рекомендуется" FontSize="11" Foreground="#FF9E9E"/>
+                </Border>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                  <Button Classes="learn" Content="Отмена" Click="CancelHeartBlock_Click"/>
+                  <Button Classes="learn" Content="Всё равно заблокировать" Background="#5A1A1A" Foreground="#FFB4B4" Click="ConfirmHeartBlock_Click"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </Border>
+        </Grid>
+
+        <!-- PLAN LOCK PAGE -->
+        <StackPanel x:Name="PlanLockedPage" IsVisible="False" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14" MaxWidth="460">
+          <Image Source="avares://RequierEDR_X/Assets/RequierRbukva.png" Width="64" Height="64" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="PlanLockedTitle" Text="" FontSize="24" FontWeight="Bold" Foreground="#E6F2F8" HorizontalAlignment="Center"/>
+          <TextBlock Text="Этот раздел доступен на тарифе БИЗНЕС и выше." FontSize="13" Foreground="#7FA8BC" TextAlignment="Center" TextWrapping="Wrap"/>
+          <Button Classes="learn" Content="Сменить тариф" Click="Upgrade_Click" HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- UPDATER PAGE -->
+        <Grid x:Name="UpdaterPage" IsVisible="False" RowDefinitions="auto,auto,*" Margin="24,18">
+          <Grid Grid.Row="0" ColumnDefinitions="auto,auto,*,auto">
+            <TextBlock Grid.Column="0" Text="ОБНОВЛЕНИЯ ПО" FontSize="18" FontWeight="Bold" Foreground="#E6F2F8" VerticalAlignment="Center"/>
+            <Border Grid.Column="1" Background="#2A343D" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+              <TextBlock x:Name="UpdateVersionBadge" Text="v0.1.0" FontSize="10" Foreground="#A9B4BD"/>
+            </Border>
+            <Button Grid.Column="3" Classes="learn" Content="Проверить обновления" Click="CheckUpdates_Click"/>
+          </Grid>
+
+          <Border Grid.Row="1" Background="#0E2430" CornerRadius="8" Padding="14" Margin="0,14,0,12">
+            <StackPanel Spacing="4">
+              <TextBlock x:Name="UpdateStatusText" Text="Проверка ещё не запускалась" FontSize="12" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+              <TextBlock x:Name="UpdatePendingText" Text="" FontSize="11" Foreground="#E0A93F" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+
+          <Grid Grid.Row="2" ColumnDefinitions="*,340" ColumnSpacing="12">
+            <Border Grid.Column="0" Classes="panel" Padding="0">
+              <Grid RowDefinitions="auto,*">
+                <Border Background="#0B1B26" CornerRadius="5" Padding="16,6" Margin="14,10">
+                  <Grid ColumnDefinitions="90,110,90,*,130">
+                    <TextBlock Grid.Column="0" Classes="th" Text="ВЕРСИЯ"/>
+                    <TextBlock Grid.Column="1" Classes="th" Text="ТИП"/>
+                    <TextBlock Grid.Column="2" Classes="th" Text="ПЛАТФОРМА"/>
+                    <TextBlock Grid.Column="3" Classes="th" Text="ЗАМЕТКИ"/>
+                    <TextBlock Grid.Column="4" Classes="th" Text="ОПУБЛИКОВАНО"/>
+                  </Grid>
+                </Border>
+                <ListBox Grid.Row="1" x:Name="UpdateList" Background="Transparent" BorderThickness="0" SelectionChanged="UpdateList_SelectionChanged">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="upd:SoftwareUpdate">
+                      <Grid ColumnDefinitions="90,110,90,*,130" Margin="6,2">
+                        <TextBlock Grid.Column="0" Text="{Binding Version}" FontFamily="Consolas, monospace" FontSize="12" Foreground="#E6F2F8"/>
+                        <TextBlock Grid.Column="1" Text="{Binding ChannelText}" FontSize="10" FontWeight="SemiBold" Foreground="#E0A93F" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Platform}" FontSize="11" Foreground="#A9B4BD" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="{Binding Notes}" FontSize="11" Foreground="#7FA8BC" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="4" Text="{Binding DateText}" FontSize="11" Foreground="#8A949C" VerticalAlignment="Center"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Classes="panel">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h" Text="ДЕТАЛИ ОБНОВЛЕНИЯ"/>
+                <TextBlock x:Name="UpdateHint" Text="Выберите обновление из списка." FontSize="12" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+                <StackPanel x:Name="UpdateDetail" IsVisible="False" Spacing="8">
+                  <TextBlock x:Name="UpdateDetailTitle" FontSize="16" FontWeight="Bold" Foreground="#E6F2F8" TextWrapping="Wrap"/>
+                  <Grid ColumnDefinitions="auto,*" RowDefinitions="auto,auto,auto,auto" RowSpacing="4">
+                    <TextBlock Grid.Row="0" Text="ТИП" Classes="h"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="UpdateDetailChannel" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="1" Text="ПЛАТФОРМА" Classes="h"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="UpdateDetailPlatform" Classes="tech" FontSize="11" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Row="2" Text="SHA-256" Classes="h"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="UpdateDetailHash" FontFamily="Consolas, monospace" FontSize="9" Foreground="#7FA8BC" HorizontalAlignment="Right" TextWrapping="Wrap" TextAlignment="Right"/>
+                    <TextBlock Grid.Row="3" Text="ДАТА" Classes="h"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="UpdateDetailDate" FontSize="11" Foreground="#A9C6D4" HorizontalAlignment="Right"/>
+                  </Grid>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Classes="learn" Content="Скачать" FontSize="11" Padding="12,5" Click="DownloadUpdate_Click"/>
+                    <Button Classes="learn" Content="Установить" FontSize="11" Padding="12,5" Click="StageUpdate_Click"/>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Grid>
+
+        <!-- MODES PAGE -->
+        <Grid x:Name="ModesPage" IsVisible="False" RowDefinitions="auto,*" Margin="24,18">
+          <StackPanel Grid.Row="0" Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="РЕЖИМЫ ЗАЩИТЫ" FontSize="20" FontWeight="Bold" Foreground="#E6F2F8"/>
+              <Border Background="#2A343D" CornerRadius="10" Padding="8,2" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Ellipse Width="6" Height="6" Fill="#3DDC97" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="ModeCurrentBadge" Text="Текущий режим: AUTO" FontSize="10" Foreground="#A9B4BD"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <TextBlock Text="Выберите режим реагирования EDR на подозрительную активность и угрозы" FontSize="12" Foreground="#7FA8BC"/>
+          </StackPanel>
+
+          <ScrollViewer Grid.Row="1" Margin="0,14,0,0">
+            <Grid ColumnDefinitions="*,*" RowDefinitions="auto,auto" ColumnSpacing="12" RowSpacing="12">
+
+              <Border Grid.Row="0" Grid.Column="0" x:Name="ModeCardSafe" Background="#0E2430" BorderBrush="#3A4650" BorderThickness="1" CornerRadius="10" Padding="16">
+                <StackPanel Spacing="10">
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Border Width="64" Height="64" CornerRadius="10" Background="#15251C">
+                      <Image Source="avares://RequierEDR_X/Assets/safe.png" Width="56" Height="56"/>
+                    </Border>
+                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                      <TextBlock Text="SAFE" FontSize="18" FontWeight="Bold" Foreground="#3DDC97"/>
+                      <Border Background="#232D35" CornerRadius="4" Padding="6,1" HorizontalAlignment="Left">
+                        <TextBlock Text="ТОЛЬКО НАБЛЮДЕНИЕ" FontSize="9" Foreground="#A9B4BD"/>
+                      </Border>
+                    </StackPanel>
+                  </StackPanel>
+                  <TextBlock Text="Только наблюдение: Requier собирает события и предупреждает, но ничего не останавливает." FontSize="12" Foreground="#A9C6D4" TextWrapping="Wrap"/>
+                  <StackPanel Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="5" Height="5" Fill="#3DDC97" VerticalAlignment="Center"/><TextBlock Text="Пассивный сбор и аудит логов EDR" FontSize="11" Foreground="#7FA8BC"/></StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="5" Height="5" Fill="#3DDC97" VerticalAlignment="Center"/><TextBlock Text="Оповещения без вмешательства в процессы" FontSize="11" Foreground="#7FA8BC"/></StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="5" Height="5" Fill="#3DDC97" VerticalAlignment="Center"/><TextBlock Text="Нулевое влияние на производительность" FontSize="11" Foreground="#7FA8BC"/></StackPanel>
+                  </StackPanel>
+                  <Button x:Name="ModeBtnSafe" Classes="learn" Content="Выбрать" Tag="safe" Click="ModeSelect_Click" HorizontalAlignment="Left"/>
+                </StackPanel>
+              </Border>
+
+              <Border Grid.Row="0" Grid.Column="1" x:Name="ModeCardAuto" Background="#0E2430" BorderBrush="#3A4650" BorderThickness="1" CornerRadius="10" Padding="16">
+                <StackPanel Spacing="10">
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Border Width="64" Height="64" CornerRadius="10" Background="#2B2113">
+                      <Image Source="avares://RequierEDR_X/Assets/auto.png" Width="56" Height="56"/>
+                    </Border>
+                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                      <TextBlock Text="AUTO · по умолчанию" FontSize="18" FontWeight="Bold" Foreground="#E0A93F"/>
+                      <Border Background="#232D35" CornerRadius="4" Padding="6,1" HorizontalAlignment="Left">
+                        <TextBlock Text="РЕКОМЕНДУЕТСЯ" FontSize="9" Foreground="#A9B4BD"/>
+                      </Border>
+                    </StackPanel>
+                  </StackPanel>
+                  <TextBlock Text="Оптимальный баланс: реакция пропорциональна уровню угрозы, без лишних остановок." FontSize="12" Foreground="#A9C6D4" TextWrapping="Wrap"/>
+                  <StackPanel Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="5" Height="5" Fill="#E0A93F" VerticalAlignment="Center"/><TextBlock Text="Автоматический анализ рисков и аномалий" FontSize="11" Foreground="#7FA8BC"/></StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="5" Height="5" Fill="#E0A93F" VerticalAlignment="Center"/><TextBlock Text="Точечная локализация критических угроз" FontSize="11" Foreground="#7FA8BC"/></StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="5" Height="5" Fill="#E0A93F" VerticalAlignment="Center"/><TextBlock Text="Фоновая защита от шифровальщиков" FontSize="11" Foreground="#7FA8BC"/></StackPanel>
+                  </StackPanel>
+                  <Button x:Name="ModeBtnAuto" Classes="learn" Content="Выбрать" Tag="auto" Click="ModeSelect_Click" HorizontalAlignment="Left"/>
+                </StackPanel>
+              </Border>
+
+              <Border Grid.Row="1" Grid.Column="0" x:Name="ModeCardMania" Background="#0E2430" BorderBrush="#3A4650" BorderThickness="1" CornerRadius="10" Padding="16">
+                <StackPanel Spacing="10">
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Border Width="64" Height="64" CornerRadius="10" Background="#2B1A12">
+                      <Image Source="avares://RequierEDR_X/Assets/mania.png" Width="56" Height="56"/>
+                    </Border>
+                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                      <TextBlock Text="MANIA" FontSize="18" FontWeight="Bold" Foreground="#FF9E6B"/>
+                      <Border Background="#232D35" CornerRadius="4" Padding="6,1" HorizontalAlignment="Left">
+                        <TextBlock Text="АГРЕССИВНОЕ РЕАГИРОВАНИЕ" FontSize="9" Foreground="#A9B4BD"/>
+                      </Border>
+                    </StackPanel>
+                  </StackPanel>
+                  <TextBlock Text="Агрессивная реакция: приостановка подозрительных процессов и запись всех инцидентов." FontSize="12" Foreground="#A9C6D4" TextWrapping="Wrap"/>
+                  <StackPanel Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="5" Height="5" Fill="#FF9E6B" VerticalAlignment="Center"/><TextBlock Text="Приостановка при первом подозрении" FontSize="11" Foreground="#7FA8BC"/></StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="5" Height="5" Fill="#FF9E6B" VerticalAlignment="Center"/><TextBlock Text="Полная трассировка системных вызовов" FontSize="11" Foreground="#7FA8BC"/></StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="5" Height="5" Fill="#FF9E6B" VerticalAlignment="Center"/><TextBlock Text="Дамп памяти процесса для анализа" FontSize="11" Foreground="#7FA8BC"/></StackPanel>
+                  </StackPanel>
+                  <Button x:Name="ModeBtnMania" Classes="learn" Content="Выбрать" Tag="mania" Click="ModeSelect_Click" HorizontalAlignment="Left"/>
+                </StackPanel>
+              </Border>
+
+              <Border Grid.Row="1" Grid.Column="1" x:Name="ModeCardSlayer" Background="#0E2430" BorderBrush="#3A4650" BorderThickness="1" CornerRadius="10" Padding="16">
+                <StackPanel Spacing="10">
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Border Width="64" Height="64" CornerRadius="10" Background="#2B1212">
+                      <Image Source="avares://RequierEDR_X/Assets/slayer.png" Width="56" Height="56"/>
+                    </Border>
+                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                      <TextBlock Text="SLAYER" FontSize="18" FontWeight="Bold" Foreground="#FF6B6B"/>
+                      <Border Background="#232D35" CornerRadius="4" Padding="6,1" HorizontalAlignment="Left">
+                        <TextBlock Text="ЖЁСТКАЯ НЕЙТРАЛИЗАЦИЯ · КРИТИЧЕСКИЙ" FontSize="9" Foreground="#A9B4BD"/>
+                      </Border>
+                    </StackPanel>
+                  </StackPanel>
+                  <TextBlock Text="Жёсткая нейтрализация: изоляция сети и завершение процессов при инциденте. Только для опытных." FontSize="12" Foreground="#A9C6D4" TextWrapping="Wrap"/>
+                  <StackPanel Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="5" Height="5" Fill="#FF6B6B" VerticalAlignment="Center"/><TextBlock Text="Полная сетевая изоляция хоста при угрозе" FontSize="11" Foreground="#7FA8BC"/></StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="5" Height="5" Fill="#FF6B6B" VerticalAlignment="Center"/><TextBlock Text="Принудительное завершение деревьев процессов" FontSize="11" Foreground="#7FA8BC"/></StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="5" Height="5" Fill="#FF6B6B" VerticalAlignment="Center"/><TextBlock Text="Мгновенное помещение файлов в карантин" FontSize="11" Foreground="#7FA8BC"/></StackPanel>
+                  </StackPanel>
+                  <Button x:Name="ModeBtnSlayer" Classes="learn" Content="Выбрать" Tag="slayer" Click="ModeSelect_Click" HorizontalAlignment="Left"/>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </ScrollViewer>
+        </Grid>
+
+        <!-- HACK CHECK PAGE -->
+        <Grid x:Name="HackCheckPage" IsVisible="False" RowDefinitions="auto,auto,auto,*" Margin="24,18">
+          <Grid Grid.Row="0" ColumnDefinitions="auto,auto,*">
+            <TextBlock Grid.Column="0" Text="ПРОВЕРКА ВЗЛОМА" FontSize="18" FontWeight="Bold" Foreground="#E6F2F8" VerticalAlignment="Center"/>
+            <Border Grid.Column="1" Background="#2A343D" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="ПОИСК УПОМИНАНИЙ" FontSize="10" Foreground="#A9B4BD"/>
+            </Border>
+          </Grid>
+
+          <Grid Grid.Row="1" ColumnDefinitions="*,150,auto" ColumnSpacing="8" Margin="0,14">
+            <TextBox Grid.Column="0" x:Name="HackQueryBox" Watermark="Requier ID, e-mail или домен…" FontSize="12"
+                     Background="#0B1B26" BorderBrush="#3A4650" Foreground="#E6F2F8" CornerRadius="14" Padding="12,5"/>
+            <ComboBox Grid.Column="1" x:Name="HackMinutesBox" SelectedIndex="1" FontSize="12" Background="#0B1B26" Foreground="#E6F2F8">
+              <ComboBoxItem Content="1 минута"/>
+              <ComboBoxItem Content="5 минут"/>
+              <ComboBoxItem Content="15 минут"/>
+              <ComboBoxItem Content="30 минут"/>
+            </ComboBox>
+            <Button Grid.Column="2" Classes="learn" Content="Начать проверку" Click="StartHackCheck_Click"/>
+          </Grid>
+
+          <Border Grid.Row="2" Background="#0E2430" CornerRadius="8" Padding="14" Margin="0,0,0,12">
+            <StackPanel Spacing="4">
+              <TextBlock x:Name="HackStatusText" Text="Проверка не запускалась" FontSize="12" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+              <TextBlock x:Name="HackProgressText" Text="" FontSize="11" Foreground="#E0A93F" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Row="3" Classes="panel">
+            <Grid RowDefinitions="auto,*">
+              <TextBlock Grid.Row="0" Text="НАЙДЕННЫЕ УПОМИНАНИЯ" FontSize="13" FontWeight="Bold" Foreground="#E6F2F8"/>
+              <ListBox Grid.Row="1" x:Name="HackMentionsList" Background="Transparent" BorderThickness="0" Margin="0,8,0,0">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="lab:MentionItem">
+                    <StackPanel Spacing="2" Margin="4,3">
+                      <TextBlock Text="{Binding Source}" FontSize="10" FontWeight="SemiBold" Foreground="#E0A93F"/>
+                      <TextBlock Text="{Binding SnippetText}" FontSize="12" Foreground="#C9E1EC" TextWrapping="Wrap"/>
+                      <TextBlock Text="{Binding Url}" FontSize="10" Foreground="#8A949C" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </Border>
+        </Grid>
+
+        <!-- DND QUESTIONNAIRE PAGE -->
+        <Grid x:Name="DndPage" IsVisible="False" RowDefinitions="auto,*" Margin="24,18">
+          <StackPanel Grid.Row="0" Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="РЕЖИМ «НЕ БЕСПОКОИТЬ»" FontSize="20" FontWeight="Bold" Foreground="#E6F2F8"/>
+              <Border Background="#2A343D" CornerRadius="10" Padding="8,2" VerticalAlignment="Center">
+                <TextBlock x:Name="DndModeBadge" Text="AUTO" FontSize="10" Foreground="#A9B4BD"/>
+              </Border>
+            </StackPanel>
+            <TextBlock Text="Ответьте на 10 вопросов о текущем режиме — Requier запомнит, как действовать в будущем." FontSize="12" Foreground="#7FA8BC"/>
+          </StackPanel>
+
+          <Border Grid.Row="1" Classes="panel" MaxWidth="760" HorizontalAlignment="Left" Margin="0,14,0,0" VerticalAlignment="Top">
+            <Grid>
+              <StackPanel x:Name="DndQuestionPanel" Spacing="14">
+                <TextBlock x:Name="DndProgressText" Text="Вопрос 1 из 5" FontSize="11" FontWeight="SemiBold" Foreground="#8A949C"/>
+                <TextBlock x:Name="DndQuestionText" Text="" FontSize="17" FontWeight="SemiBold" Foreground="#E6F2F8" TextWrapping="Wrap"/>
+                <WrapPanel x:Name="DndOptionsPanel" Orientation="Horizontal"/>
+              </StackPanel>
+
+              <StackPanel x:Name="DndDonePanel" IsVisible="False" Spacing="12">
+                <TextBlock Text="Спасибо, теперь Requier знает как действовать. Можете не беспокоиться."
+                           FontSize="16" FontWeight="SemiBold" Foreground="#3DDC97" TextWrapping="Wrap"/>
+                <TextBlock x:Name="DndSummaryText" Text="" FontSize="12" Foreground="#7FA8BC" TextWrapping="Wrap"/>
+                <Button Classes="learn" Content="Пройти заново" Click="DndRestart_Click" HorizontalAlignment="Left"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+
+        <!-- PLACEHOLDER PAGE -->
+        <StackPanel x:Name="PlaceholderPage" IsVisible="False" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14">
+          <Image Source="avares://RequierEDR_X/Assets/RequierRbukva.png" Width="72" Height="72" Opacity="0.8" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="PlaceholderTitle" Text="" FontSize="24" FontWeight="Bold" Foreground="#E6F2F8" HorizontalAlignment="Center"/>
+          <TextBlock Text="Раздел в разработке · скоро" FontSize="13" Foreground="#7FA8BC" HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- GARDY ASSISTANT -->
+        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,18" Spacing="10">
+          <Border x:Name="GardyPanel" IsVisible="False" Width="340" Background="#0E2430"
+                  BorderBrush="#3A4650" BorderThickness="1" CornerRadius="12" Padding="14">
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="*,auto">
+                <StackPanel Grid.Column="0" Spacing="1">
+                  <TextBlock Text="Gardy · помощник Requier" FontSize="10" Foreground="#8A949C"/>
+                  <TextBlock Text="Помощник Gardy" FontSize="17" FontWeight="Bold" Foreground="#E6F2F8"/>
+                </StackPanel>
+                <Button Grid.Column="1" Classes="close" Click="CloseGardy_Click">
+                  <Path Data="M2 2 L12 12 M12 2 L2 12" Stroke="#7FA8BC" StrokeThickness="1.6" StrokeLineCap="Round" Width="12" Height="12"/>
+                </Button>
+              </Grid>
+              <ScrollViewer MaxHeight="200">
+                <ItemsControl x:Name="GardyFloatList">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="local:GardyBubble">
+                      <Border Background="{Binding BubbleBrush}" CornerRadius="8" Padding="10,6" Margin="0,3"
+                              HorizontalAlignment="{Binding Align}">
+                        <TextBlock Text="{Binding Text}" FontSize="12" Foreground="#E6F2F8" TextWrapping="Wrap" MaxWidth="280"/>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <Grid ColumnDefinitions="*,auto" ColumnSpacing="8">
+                <TextBox x:Name="GardyInput" Watermark="Спросить Gardy…" FontSize="13"/>
+                <Button Grid.Column="1" Classes="learn" Content="Спросить" Click="GardySend_Click"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+          <Button Classes="gardy-launcher" Click="ToggleGardy_Click">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Image Source="avares://RequierEDR_X/Assets/Gardy/gardyhelper.png" Width="28" Height="28"/>
+              <TextBlock Text="Gardy" FontSize="13" FontWeight="SemiBold" Foreground="#E6F2F8" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Grid>
+    <!-- NETWORK BLOCK OVERLAY -->
+    <Border x:Name="NetworkBlockedPage" Grid.RowSpan="2" IsVisible="False" Background="#F2080B0F">
+      <Border Background="#140B0D" BorderBrush="#8C2E2E" BorderThickness="2" CornerRadius="14" Padding="30" Width="640" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <StackPanel Spacing="14">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Path Data="M12 2 L20 5 V11 C20 16 16.5 20 12 22 C7.5 20 4 16 4 11 V5 Z" Stroke="#FF6B6B" StrokeThickness="1.8" Stretch="Uniform" Width="30" Height="30" VerticalAlignment="Center"/>
+            <TextBlock Text="СЕТЬ ЗАБЛОКИРОВАНА" FontSize="22" FontWeight="Bold" Foreground="#FF8A8A" VerticalAlignment="Center"/>
+          </StackPanel>
+          <TextBlock x:Name="BlockedReasonText" FontSize="13" Foreground="#E6C9C9" TextWrapping="Wrap"/>
+          <Grid ColumnDefinitions="auto,*" RowDefinitions="auto,auto" RowSpacing="4">
+            <TextBlock Text="MAC-АДРЕС" Classes="h"/>
+            <TextBlock Grid.Column="1" x:Name="BlockedMacText" Classes="tech" HorizontalAlignment="Right"/>
+            <TextBlock Grid.Row="1" Text="ЗАБЛОКИРОВАНО" Classes="h"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="BlockedAtText" Classes="tech" HorizontalAlignment="Right"/>
+          </Grid>
+          <TextBlock FontSize="12" Foreground="#A9C6D4" TextWrapping="Wrap"
+                     Text="Работа RequierEDR на этом устройстве приостановлена: система была похожа на среду анализа или нарушена целостность. Блокировка действует на всю сеть. Снять её может поддержка после проверки."/>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="learn" Content="Связаться с поддержкой" Click="ContactSupport_Click"/>
+            <Button Classes="learn" Content="Проверить снова" Click="RecheckNetworkBlock_Click"/>
+            <Button Classes="learn" Content="Скопировать MAC" Click="CopyBlockedMac_Click" Background="#2F3B44" Foreground="#DCEFF7"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>
